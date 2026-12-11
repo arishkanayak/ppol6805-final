@@ -34,6 +34,7 @@ library(spatstat)
 library(patchwork)
 library(mgcv)
 library(knitr)
+library(geodata)
 
 set.seed(6750)
 nsim     <- 199          # use 199 while drafting
@@ -69,7 +70,7 @@ rlabel_tick        <- function(X, label)         { tick(label); rlabel(X) }
 rlabel_within_tick <- function(X, strata, label) { tick(label); rlabel_within(X, strata) }
 ```
 
-## Introduction
+## Abstract
 For women, the social costs of water scarcity, apart from their effects on public health, are also measured in time. In many communities, when water is not readily available, the task of fetching water falls disproportionately on women and girls. This time has high opportunity costs in the form of time spent on schooling, paid work or other productive activities. 
 
 In 2022, Kenya’s Demographic Health Survey showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on premises. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the house, compared with the 6.6 minutes for men. In rural areas, this rises to 34.1 minutes for women. Taken together, these figures are indicative of the unequal distribution of the time burden from domestic work and how access to basic infrastructure can change the patterns of women’s productivity. 
@@ -81,7 +82,39 @@ Building on this evidence, the core aim of this project is to investigate the re
 sit in areas of low female employment, *beyond* what the broad north–south
 gradient (a first-order trend) would produce.
 
+## Introduction
+
+
 ## Literature Review
+### The Time-Labor Trade-Off
+
+Household time-allocation theory is useful in udnerstanding how water infrstructure can affect female labor force participation (FLFP). The core idea behind this theory is to recognize the implications of stereotype on  the perceived nature of female labor. The theory treats unpaid domestic chores and paid market work as competing demands on a fixed daily time budget. For instance, in regions where cultural norms assign primary responsibility for household management to women and girls, there is a direct trade-off between water-fetching and income-generating activities. Empirical evidence from rural Pakistan demonstrates that greater round-trip distance to a water source significantly increases women's collection hours while reducing the time they allocate to market-oriented work [@ilahi_public_2000]. What this implies then is that household-level investments in in-house water connections can potentially reduce women's total daily workload, freeing time for rest and childcare.
+
+There is also contrasting evidence which cautions us against assuming that shorter distances to water would automatically translate into higher rates of paid female employment. In a multi-country comparative study, @koolwal_access_2013 show that when water collection time declines, women do not consistently enter formal off-farm labor markets. Instead, their reclaimed hours are frequently absorbed by
+unpaid family farm work, domestic responsibilities, or investments in
+children's schooling. 
+
+Seasonal environmental variability further complicates this relationship. A study in semiarid Maharashtra, India, illustrates that piped tap connections temporarily lower collection burdens to 15–20 minutes daily during wet winter months, allowing women to engage in livestock rearing and wage labor. However, groundwater depletion in the summer forces taps to run dry, reversing any positive effects and women were observed having to walk 3–4 km daily. About 2 to 4 hours of fetching water crowds out paid work [@yadav_gender_2026]. 
+
+Broader research on labor markets have established that FLFP is heavily mediated by
+local non-farm job availability, educational attainment, fertility, childcare
+constraints, and persistent gender wage gaps [@kumari_economic_2018]. This necessitates the inclusion of socioeconomic and market-access controls in spatial labor models.
+
+### Defining 'Access' Spatially
+A major limitation in the above mentioned studies is the lack of clarity in the definition and operationalization of 'access' in the context of water infrastucture. Econometric analyses tends to rely on binary survey indicators, such as whether a household reports having a piped connection, or cluster-averaged, self-reported travel distances to mitigate individual reporting bias. While useful at macro scales, non-spatial indicators mask fine-grained geographic barriers and physical exertion. To establish standardized spatial benchmarks, public health and geospatial researchers frequently translate walking speed into a 30-minute round-trip service threshold, finding that continuous GIS distance metrics correlate strongly with empirical travel burdens ($r = 0.81$) when queuing time is accounted for [@nygren_relationship_2016].
+
+Nevertheless, simple Euclidean distance buffers often misrepresent mobility because they assume pedestrians can traverse easily, no accounting for steep slopes, dense vegetation, or hydrological barriers that are common to rural spaces in developing countries [@lungo_geospatial_2025]. 
+
+Recent geospatial accessibility frameworks address this by combining Digital Elevation Models (DEMs), land-use/land-cover friction surfaces, and road or footpath networks into multi-criteria cost-distance models [@lungo_geospatial_2025]. More advanced terrain modeling applies anisotropic walking algorithms, such as the Naismith–Langmuir rule implemented via `r.walk`, which penalize uphill travel on slopes exceeding $5^\circ$ differently than downhill movement [@yang_gis_2014]. In the context of water collection, where women carry heavy loads back to the household, terrain-adjusted cost-distance provides a substantially more accurate proxy for physical time poverty than Euclidean proximity.
+
+### Spatial Scale, Data Integration, and Research Gap
+Integrating spatial water infrastructure data with socioeconomic labor surveys requires careful attention to scale and spatial dependence. Aggregating household microdata to coarse administrative boundaries can obscure localized pockets of water scarcity, whereas linking point-level water sources to demographic survey clusters requires accounting for spatial autocorrelation, as regional female employment rates cluster geographically alongside local market proximity and cultural norms [@anselin_local_1995].
+
+Existing literature establishes either the economic time-use trade-offs of water collection [@ilahi_public_2000; @koolwal_access_2013] or the technical utility of GIS accessibility modeling [@lungo_geospatial_2025; @yang_gis_2014], but few studies test the water–employment relationship as an explicitly spatial process. 
+
+The core aim of this project is to addresses this gap. Using geo-referenced DHS cluster data from Kenya, I study the spatial clustering of female employment and  its relationship with employment. I combines point-pattern methods [@baddeley_spatial_2015] with spatial regression [@wood_generalized_2017]. 
+
+Measuring access with self-reported travel time rather than terrain-adjusted cost-distance is a limitation, and the cost-distance methods reviewed above are a natural extension.
 
 
 ## Methodology
@@ -360,7 +393,10 @@ mc_test <- function(env, stat, alternative = c("greater", "less")) {
   T_obs <- stat(arg, env$obs)
   T_sim <- apply(as.matrix(sims[, -1]), 2, function(y) stat(arg, y))
   n_ext <- if (alternative == "greater") sum(T_sim >= T_obs) else sum(T_sim <= T_obs)
-  tibble(Statistic = T_obs, `p-value` = (n_ext + 1) / (length(T_sim) + 1))
+    tibble(Statistic = T_obs,
+         `Null 2.5%`  = quantile(T_sim, 0.025, na.rm = TRUE),
+         `Null 97.5%` = quantile(T_sim, 0.975, na.rm = TRUE),
+         `p-value` = (n_ext + 1) / (length(T_sim) + 1))
 }
 slope_stat <- function(z, y) coef(lm(y ~ z))[[2]]          # Test 1: slope of share on water time
 mean_stat  <- function(r, y) mean(y, na.rm = TRUE)         # Test 2 / markcorr: average over r
@@ -400,7 +436,7 @@ bind_rows(
   mc_test(env_t1_strat, slope_stat, "less")    %>% mutate(Test = "1: Intensity vs water",        Null = "Within county × urban"),
   mc_test(env_t2_plain, mean_stat,  "greater") %>% mutate(Test = "2: Poor-water neighbours",     Null = "Random labelling"),
   mc_test(env_t2_strat, mean_stat,  "greater") %>% mutate(Test = "2: Poor-water neighbours",     Null = "Within county × urban")
-) %>% select(Test, Null, Statistic, `p-value`) %>% kable(digits = 3)
+) %>% select(Test, Null, Statistic, `Null 2.5%`, `Null 97.5%`, `p-value`) %>% kable(digits = 3)
 ```
 
 ### Regression: does the water effect survive the first-order trend?
@@ -480,6 +516,144 @@ plot(m3, select = 1, scheme = 2, too.far = 0.05, asp = 1,
      main = "", xlab = "Easting (km)", ylab = "Northing (km)")
 plot(st_geometry(kenya_km / 1000), add = TRUE)
 ```
+
+### Borderlands: does proximity to an international border matter?
+
+Kenya's land borders run through very different regions: the arid,
+pastoralist north and north-east (Somalia, Ethiopia, South Sudan), the
+agricultural west (Uganda) and the south (Tanzania). We identify border
+counties as those sharing more than 5 km of boundary with a neighbouring
+country, compute each cluster's distance to the nearest land border, and
+define a cluster as being in a borderland if it lies within 50 km of it.
+
+```{r}
+#| label: border-setup
+#| include: false
+nbr_iso <- c("UGA", "TZA", "SOM", "ETH", "SSD")
+kenya_poly <- st_union(counties)
+
+neighbours <- map(nbr_iso, ~ gadm(.x, level = 0, path = "raw") %>% st_as_sf()) %>%
+  bind_rows() %>%
+  st_transform(st_crs(counties)) %>%
+  st_make_valid() %>%
+  st_crop(st_bbox(st_buffer(kenya_poly, 50000))) %>%
+  transmute(neighbour = COUNTRY)
+
+# Kenya's outer boundary, split by which neighbour it touches (coastline drops out)
+kenya_line   <- st_boundary(kenya_poly) %>% st_as_sf()
+border_lines <- st_intersection(st_buffer(neighbours, 2000), kenya_line) %>%
+  group_by(neighbour) %>% summarise(.groups = "drop")
+
+# Border counties: >5 km of shared boundary with a neighbour
+shared <- st_intersection(counties %>% select(county_name), border_lines)
+shared$km <- as.numeric(st_length(shared)) / 1000
+shared <- shared %>% st_drop_geometry() %>%
+  group_by(county_name, neighbour) %>% summarise(km = sum(km), .groups = "drop") %>%
+  filter(km > 5)
+
+counties <- counties %>%
+  left_join(shared %>% group_by(county_name) %>%
+              summarise(border_with = paste(sort(neighbour), collapse = ", "),
+                        border_km = sum(km), .groups = "drop"),
+            by = "county_name") %>%
+  mutate(border = !is.na(border_with))
+
+# Distance from every DHS cluster to each neighbour's border
+pts_sf <- st_as_sf(pts %>% mutate(X = x * 1000, Y = y * 1000),
+                   coords = c("X", "Y"), crs = st_crs(counties))
+d <- matrix(as.numeric(st_distance(pts_sf, border_lines)) / 1000, nrow = nrow(pts))
+pts$dist_border    <- apply(d, 1, min)
+pts$nearest_border <- border_lines$neighbour[apply(d, 1, which.min)]
+pts <- pts %>%
+  mutate(border_zone = if_else(dist_border <= 50, nearest_border, "Interior"),
+         border_zone = fct_relevel(factor(border_zone), "Interior"))
+
+gdat <- gdat %>%
+  left_join(pts %>% select(dhsid, dist_border, nearest_border, border_zone), by = "dhsid") %>%
+  mutate(near_border = as.numeric(dist_border <= 50),
+         border_zone = droplevels(border_zone))
+```
+
+```{r}
+#| label: fig-border-map
+#| fig-cap: "Female employment by county, with Kenya's international land borders coloured by neighbouring country. Border counties are labelled."
+#| fig-width: 8
+#| fig-height: 8
+ggplot() +
+  geom_sf(data = counties, aes(fill = emp_rate), colour = "white", linewidth = 0.2) +
+  geom_sf(data = border_lines, aes(colour = neighbour), linewidth = 1.4) +
+  geom_sf_text(data = filter(counties, border), aes(label = county_name), size = 2.3) +
+  scale_fill_viridis_c(labels = scales::percent, name = "Women\ncurrently working") +
+  scale_colour_brewer(palette = "Set1", name = "Border with") +
+  theme_void()
+```
+
+```{r}
+#| label: tbl-border-counties
+#| tbl-cap: "Border counties: neighbouring country, length of shared border, female employment and mean round-trip time to water."
+counties %>% st_drop_geometry() %>% as_tibble() %>%
+  filter(border) %>%
+  arrange(border_with, county_name) %>%
+  transmute(County = county_name, `Borders` = border_with,
+            `Shared border (km)` = round(border_km),
+            `Employment rate` = scales::percent(emp_rate, 1),
+            `Mean water minutes` = round(mean_water_min, 1),
+            `LISA type` = lisa_type) %>%
+  kable()
+```
+
+```{r}
+#| label: tbl-border-zones
+#| tbl-cap: "DHS clusters by borderland (within 50 km of the named country's border) versus the interior."
+pts %>%
+  group_by(Zone = border_zone) %>%
+  summarise(Clusters = n(),
+            `Employment rate` = mean(emp_rate),
+            `Mean water minutes` = mean(mean_water_min),
+            `Share poor water (>30 min)` = mean(water_label == "poor"),
+            `Share urban` = mean(urban),
+            .groups = "drop") %>%
+  kable(digits = 2)
+```
+
+```{r}
+#| label: tbl-border-lisa
+#| tbl-cap: "Local Moran's I cluster type, border versus interior counties."
+counties %>% st_drop_geometry() %>%
+  count(County = if_else(border, "Border county", "Interior county"), lisa_type) %>%
+  pivot_wider(names_from = lisa_type, values_from = n, values_fill = 0) %>%
+  kable()
+```
+
+```{r}
+#| label: tbl-border-gam
+#| tbl-cap: "Odds of employment in each borderland relative to the interior, controlling for water time, urban status, education and wealth (quasi-binomial GAM, no spatial smooth)."
+m_zone <- gam(cbind(n_work, n_valid - n_work) ~ border_zone + log2_water + urban +
+                share_secondary + mean_wealth,
+              family = quasibinomial, data = gdat, method = "REML")
+
+m_int <- gam(cbind(n_work, n_valid - n_work) ~ log2_water * near_border + urban +
+               share_secondary + mean_wealth + s(x, y, k = 100),
+             family = quasibinomial, data = gdat, method = "REML")
+int <- summary(m_int)$p.table["log2_water:near_border", ]
+
+summary(m_zone)$p.table %>% as.data.frame() %>%
+  rownames_to_column("term") %>%
+  filter(str_detect(term, "border_zone")) %>%
+  transmute(`Within 50 km of` = str_remove(term, "border_zone"),
+            `Odds ratio vs interior` = exp(Estimate),
+            `95% CI` = sprintf("%.2f–%.2f", exp(Estimate - 1.96 * `Std. Error`),
+                                            exp(Estimate + 1.96 * `Std. Error`)),
+            `p-value` = `Pr(>|t|)`) %>%
+  kable(digits = 3)
+```
+
+Allowing the water effect to differ near borders (model 3 plus a
+water × borderland interaction), the interaction odds ratio is
+`r round(exp(int[1]), 2)` (p = `r round(int[4], 3)`): values below 1 mean
+long water trips are more strongly associated with low employment in
+borderlands than in the interior.
+
 ## Discussion
 
 [Interpret. Limitations: cross-sectional, reverse causality (households with

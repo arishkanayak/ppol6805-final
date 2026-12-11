@@ -26,7 +26,27 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/clipboard/clipboard.min.js"></script>
@@ -96,6 +116,16 @@ window.Quarto = {
 <meta name="citation_title" content="Tapped Out? Water Infrastructure and Female Employment in Kenya">
 <meta name="citation_author" content="Arishka Nayak">
 <meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Public infrastructure and private costs: Water supply and time allocation of women in rural Pakistan; citation_author=Nadeem Ilahi; citation_author=Franque Grimard; citation_publication_date=2000; citation_cover_date=2000; citation_year=2000; citation_issue=1; citation_volume=49; citation_firstpage=45; citation_lastpage=75; citation_journal_title=Economic Development and Cultural Change;">
+<meta name="citation_reference" content="citation_title=Access to water, women’s work, and child outcomes; citation_author=Gayatri Koolwal; citation_author=Dominique Walle; citation_publication_date=2013; citation_cover_date=2013; citation_year=2013; citation_issue=2; citation_volume=61; citation_firstpage=369; citation_lastpage=405; citation_journal_title=Economic Development and Cultural Change;">
+<meta name="citation_reference" content="citation_title=Economic growth, disparity, and determinants of female labor force participation: A research agenda; citation_author=Reena Kumari; citation_publication_date=2018; citation_cover_date=2018; citation_year=2018; citation_issue=2; citation_volume=14; citation_firstpage=138; citation_lastpage=152; citation_journal_title=World Journal of Entrepreneurship, Management and Sustainable Development;">
+<meta name="citation_reference" content="citation_title=Geospatial analysis of water sources accessibility; citation_author=J. Lungo; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025;">
+<meta name="citation_reference" content="citation_title=The relationship between distance to water source and moderate-to-severe diarrhea in the Global Enterics Multi-Center Study in Kenya, 2008–2011; citation_author=Benjamin L. Nygren; citation_author=Ciara E. O’Reilly; citation_author=Anu Rajasingham; citation_author=Richard Omore; citation_author=Maurice Ombok; citation_author=Alex O. Awuor; citation_author=others; citation_author=Eric D. Mintz; citation_publication_date=2016; citation_cover_date=2016; citation_year=2016; citation_issue=5; citation_volume=94; citation_firstpage=1143; citation_lastpage=1149; citation_journal_title=The American Journal of Tropical Medicine and Hygiene;">
+<meta name="citation_reference" content="citation_title=Gender issues due to water scarcity: A review with empirical evidence from Parbhani, Maharashtra; citation_author=M. Yadav; citation_author=P. Chinnasamy; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_volume=12; citation_firstpage=e70087; citation_journal_title=World Water Policy;">
+<meta name="citation_reference" content="citation_title=A GIS approach to estimating tourists’ off-road use in a mountainous protected area of Northwest Yunnan, China; citation_author=Minghui Yang; citation_author=Frieke Coillie; citation_author=Min Liu; citation_author=Robert De Wulf; citation_author=Luc Hens; citation_author=Xiaokun Ou; citation_publication_date=2014; citation_cover_date=2014; citation_year=2014; citation_issue=2; citation_volume=34; citation_firstpage=107; citation_lastpage=117; citation_journal_title=Mountain Research and Development;">
+<meta name="citation_reference" content="citation_title=Spatial point patterns: Methodology and applications with R; citation_author=Adrian Baddeley; citation_author=Ege Rubak; citation_author=Rolf Turner; citation_publication_date=2015; citation_cover_date=2015; citation_year=2015;">
+<meta name="citation_reference" content="citation_title=Local indicators of spatial association—LISA; citation_author=Luc Anselin; citation_publication_date=1995; citation_cover_date=1995; citation_year=1995; citation_issue=2; citation_volume=27; citation_firstpage=93; citation_lastpage=115; citation_journal_title=Geographical Analysis;">
+<meta name="citation_reference" content="citation_title=Generalized additive models: An introduction with R; citation_author=Simon N. Wood; citation_publication_date=2017; citation_cover_date=2017; citation_year=2017;">
 </head>
 
 <body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -145,8 +175,14 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#literature-review" id="toc-literature-review" class="nav-link" data-scroll-target="#literature-review">Literature Review</a></li>
+  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#literature-review" id="toc-literature-review" class="nav-link" data-scroll-target="#literature-review">Literature Review</a>
+  <ul class="collapse">
+  <li><a href="#the-time-labor-trade-off" id="toc-the-time-labor-trade-off" class="nav-link" data-scroll-target="#the-time-labor-trade-off">The Time-Labor Trade-Off</a></li>
+  <li><a href="#defining-access-spatially" id="toc-defining-access-spatially" class="nav-link" data-scroll-target="#defining-access-spatially">Defining ‘Access’ Spatially</a></li>
+  <li><a href="#spatial-scale-data-integration-and-research-gap" id="toc-spatial-scale-data-integration-and-research-gap" class="nav-link" data-scroll-target="#spatial-scale-data-integration-and-research-gap">Spatial Scale, Data Integration, and Research Gap</a></li>
+  </ul></li>
   <li><a href="#methodology" id="toc-methodology" class="nav-link" data-scroll-target="#methodology">Methodology</a>
   <ul class="collapse">
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
@@ -158,6 +194,7 @@ window.Quarto = {
   <li><a href="#is-employment-spatially-clustered" id="toc-is-employment-spatially-clustered" class="nav-link" data-scroll-target="#is-employment-spatially-clustered">Is employment spatially clustered?</a></li>
   <li><a href="#water-access-and-employment-point-pattern-tests" id="toc-water-access-and-employment-point-pattern-tests" class="nav-link" data-scroll-target="#water-access-and-employment-point-pattern-tests">Water access and employment: point-pattern tests</a></li>
   <li><a href="#regression-does-the-water-effect-survive-the-first-order-trend" id="toc-regression-does-the-water-effect-survive-the-first-order-trend" class="nav-link" data-scroll-target="#regression-does-the-water-effect-survive-the-first-order-trend">Regression: does the water effect survive the first-order trend?</a></li>
+  <li><a href="#borderlands-does-proximity-to-an-international-border-matter" id="toc-borderlands-does-proximity-to-an-international-border-matter" class="nav-link" data-scroll-target="#borderlands-does-proximity-to-an-international-border-matter">Borderlands: does proximity to an international border matter?</a></li>
   </ul></li>
   <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">Discussion</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
@@ -173,15 +210,38 @@ window.Quarto = {
   
 
 
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<section id="abstract" class="level2">
+<h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
 <p>For women, the social costs of water scarcity, apart from their effects on public health, are also measured in time. In many communities, when water is not readily available, the task of fetching water falls disproportionately on women and girls. This time has high opportunity costs in the form of time spent on schooling, paid work or other productive activities.</p>
 <p>In 2022, Kenya’s Demographic Health Survey showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on premises. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the house, compared with the 6.6 minutes for men. In rural areas, this rises to 34.1 minutes for women. Taken together, these figures are indicative of the unequal distribution of the time burden from domestic work and how access to basic infrastructure can change the patterns of women’s productivity.</p>
 <p>Building on this evidence, the core aim of this project is to investigate the relationship between the geographical distribution of water sources and women’s paid employment. The idea is to understand whether disparities in access to basic infrastructure coincide with disparities in women’s economic participation. Using georeferenced Kenya Demographic and Health Survey data, Water Point Data Exchange records, and population data, I map the distribution of female employment and water infrastructure across Kenya. The research question and hypothesis of interest are as follows:</p>
 <p><strong>Hypothesis.</strong> (1) Female employment is spatially clustered across Kenya (a second-order property). (2) DHS clusters with long water-collection times sit in areas of low female employment, <em>beyond</em> what the broad north–south gradient (a first-order trend) would produce.</p>
 </section>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+</section>
 <section id="literature-review" class="level2">
 <h2 class="anchored" data-anchor-id="literature-review">Literature Review</h2>
+<section id="the-time-labor-trade-off" class="level3">
+<h3 class="anchored" data-anchor-id="the-time-labor-trade-off">The Time-Labor Trade-Off</h3>
+<p>Household time-allocation theory is useful in udnerstanding how water infrstructure can affect female labor force participation (FLFP). The core idea behind this theory is to recognize the implications of stereotype on the perceived nature of female labor. The theory treats unpaid domestic chores and paid market work as competing demands on a fixed daily time budget. For instance, in regions where cultural norms assign primary responsibility for household management to women and girls, there is a direct trade-off between water-fetching and income-generating activities. Empirical evidence from rural Pakistan demonstrates that greater round-trip distance to a water source significantly increases women’s collection hours while reducing the time they allocate to market-oriented work <span class="citation" data-cites="ilahi_public_2000">(<a href="#ref-ilahi_public_2000" role="doc-biblioref">Ilahi and Grimard 2000</a>)</span>. What this implies then is that household-level investments in in-house water connections can potentially reduce women’s total daily workload, freeing time for rest and childcare.</p>
+<p>There is also contrasting evidence which cautions us against assuming that shorter distances to water would automatically translate into higher rates of paid female employment. In a multi-country comparative study, <span class="citation" data-cites="koolwal_access_2013">Koolwal and Walle (<a href="#ref-koolwal_access_2013" role="doc-biblioref">2013</a>)</span> show that when water collection time declines, women do not consistently enter formal off-farm labor markets. Instead, their reclaimed hours are frequently absorbed by unpaid family farm work, domestic responsibilities, or investments in children’s schooling.</p>
+<p>Seasonal environmental variability further complicates this relationship. A study in semiarid Maharashtra, India, illustrates that piped tap connections temporarily lower collection burdens to 15–20 minutes daily during wet winter months, allowing women to engage in livestock rearing and wage labor. However, groundwater depletion in the summer forces taps to run dry, reversing any positive effects and women were observed having to walk 3–4 km daily. About 2 to 4 hours of fetching water crowds out paid work <span class="citation" data-cites="yadav_gender_2026">(<a href="#ref-yadav_gender_2026" role="doc-biblioref">Yadav and Chinnasamy 2026</a>)</span>.</p>
+<p>Broader research on labor markets have established that FLFP is heavily mediated by local non-farm job availability, educational attainment, fertility, childcare constraints, and persistent gender wage gaps <span class="citation" data-cites="kumari_economic_2018">(<a href="#ref-kumari_economic_2018" role="doc-biblioref">Kumari 2018</a>)</span>. This necessitates the inclusion of socioeconomic and market-access controls in spatial labor models.</p>
+</section>
+<section id="defining-access-spatially" class="level3">
+<h3 class="anchored" data-anchor-id="defining-access-spatially">Defining ‘Access’ Spatially</h3>
+<p>A major limitation in the above mentioned studies is the lack of clarity in the definition and operationalization of ‘access’ in the context of water infrastucture. Econometric analyses tends to rely on binary survey indicators, such as whether a household reports having a piped connection, or cluster-averaged, self-reported travel distances to mitigate individual reporting bias. While useful at macro scales, non-spatial indicators mask fine-grained geographic barriers and physical exertion. To establish standardized spatial benchmarks, public health and geospatial researchers frequently translate walking speed into a 30-minute round-trip service threshold, finding that continuous GIS distance metrics correlate strongly with empirical travel burdens (<span class="math inline">\(r = 0.81\)</span>) when queuing time is accounted for <span class="citation" data-cites="nygren_relationship_2016">(<a href="#ref-nygren_relationship_2016" role="doc-biblioref"><span class="nocase">Nygren et al.</span> 2016</a>)</span>.</p>
+<p>Nevertheless, simple Euclidean distance buffers often misrepresent mobility because they assume pedestrians can traverse easily, no accounting for steep slopes, dense vegetation, or hydrological barriers that are common to rural spaces in developing countries <span class="citation" data-cites="lungo_geospatial_2025">(<a href="#ref-lungo_geospatial_2025" role="doc-biblioref">Lungo 2025</a>)</span>.</p>
+<p>Recent geospatial accessibility frameworks address this by combining Digital Elevation Models (DEMs), land-use/land-cover friction surfaces, and road or footpath networks into multi-criteria cost-distance models <span class="citation" data-cites="lungo_geospatial_2025">(<a href="#ref-lungo_geospatial_2025" role="doc-biblioref">Lungo 2025</a>)</span>. More advanced terrain modeling applies anisotropic walking algorithms, such as the Naismith–Langmuir rule implemented via <code>r.walk</code>, which penalize uphill travel on slopes exceeding <span class="math inline">\(5^\circ\)</span> differently than downhill movement <span class="citation" data-cites="yang_gis_2014">(<a href="#ref-yang_gis_2014" role="doc-biblioref">Yang et al. 2014</a>)</span>. In the context of water collection, where women carry heavy loads back to the household, terrain-adjusted cost-distance provides a substantially more accurate proxy for physical time poverty than Euclidean proximity.</p>
+</section>
+<section id="spatial-scale-data-integration-and-research-gap" class="level3">
+<h3 class="anchored" data-anchor-id="spatial-scale-data-integration-and-research-gap">Spatial Scale, Data Integration, and Research Gap</h3>
+<p>Integrating spatial water infrastructure data with socioeconomic labor surveys requires careful attention to scale and spatial dependence. Aggregating household microdata to coarse administrative boundaries can obscure localized pockets of water scarcity, whereas linking point-level water sources to demographic survey clusters requires accounting for spatial autocorrelation, as regional female employment rates cluster geographically alongside local market proximity and cultural norms <span class="citation" data-cites="anselin_local_1995">(<a href="#ref-anselin_local_1995" role="doc-biblioref">Anselin 1995</a>)</span>.</p>
+<p>Existing literature establishes either the economic time-use trade-offs of water collection <span class="citation" data-cites="ilahi_public_2000 koolwal_access_2013">(<a href="#ref-ilahi_public_2000" role="doc-biblioref">Ilahi and Grimard 2000</a>; <a href="#ref-koolwal_access_2013" role="doc-biblioref">Koolwal and Walle 2013</a>)</span> or the technical utility of GIS accessibility modeling <span class="citation" data-cites="lungo_geospatial_2025 yang_gis_2014">(<a href="#ref-lungo_geospatial_2025" role="doc-biblioref">Lungo 2025</a>; <a href="#ref-yang_gis_2014" role="doc-biblioref">Yang et al. 2014</a>)</span>, but few studies test the water–employment relationship as an explicitly spatial process.</p>
+<p>The core aim of this project is to addresses this gap. Using geo-referenced DHS cluster data from Kenya, I study the spatial clustering of female employment and its relationship with employment. I combines point-pattern methods <span class="citation" data-cites="baddeley_spatial_2015">(<a href="#ref-baddeley_spatial_2015" role="doc-biblioref">Baddeley, Rubak, and Turner 2015</a>)</span> with spatial regression <span class="citation" data-cites="wood_generalized_2017">(<a href="#ref-wood_generalized_2017" role="doc-biblioref">Wood 2017</a>)</span>.</p>
+<p>Measuring access with self-reported travel time rather than terrain-adjusted cost-distance is a limitation, and the cost-distance methods reviewed above are a natural extension.</p>
+</section>
 </section>
 <section id="methodology" class="level2">
 <h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
@@ -370,16 +430,20 @@ Table&nbsp;2: Monte Carlo tests. Test 1 statistic: slope of the share curve on w
 <div class="cell-output-display">
 <table class="cell caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 27%">
-<col style="width: 12%">
+<col style="width: 40%">
+<col style="width: 21%">
 <col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 10%">
+<col style="width: 7%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Test</th>
 <th style="text-align: left;">Null</th>
 <th style="text-align: right;">Statistic</th>
+<th style="text-align: right;">Null 2.5%</th>
+<th style="text-align: right;">Null 97.5%</th>
 <th style="text-align: right;">p-value</th>
 </tr>
 </thead>
@@ -388,30 +452,40 @@ Table&nbsp;2: Monte Carlo tests. Test 1 statistic: slope of the share curve on w
 <td style="text-align: left;">Employment clustering (mark correlation)</td>
 <td style="text-align: left;">Random labelling</td>
 <td style="text-align: right;">1.310</td>
+<td style="text-align: right;">0.976</td>
+<td style="text-align: right;">1.028</td>
 <td style="text-align: right;">0.003</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1: Intensity vs water</td>
 <td style="text-align: left;">Random labelling</td>
 <td style="text-align: right;">-0.009</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.003</td>
 <td style="text-align: right;">0.003</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1: Intensity vs water</td>
 <td style="text-align: left;">Within county × urban</td>
 <td style="text-align: right;">-0.009</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.006</td>
 <td style="text-align: right;">0.003</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2: Poor-water neighbours</td>
 <td style="text-align: left;">Random labelling</td>
 <td style="text-align: right;">0.107</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">0.014</td>
 <td style="text-align: right;">0.003</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">2: Poor-water neighbours</td>
 <td style="text-align: left;">Within county × urban</td>
 <td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.095</td>
+<td style="text-align: right;">0.103</td>
 <td style="text-align: right;">0.003</td>
 </tr>
 </tbody>
@@ -474,7 +548,7 @@ Table&nbsp;3: Odds ratio of employment for a doubling of round-trip water time (
 <td style="text-align: left;">0.98–1.04</td>
 <td style="text-align: right;">0.416</td>
 <td style="text-align: right;">0.024</td>
-<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.030</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">(4) Paid cash work, as (3)</td>
@@ -506,6 +580,377 @@ Figure&nbsp;8: Estimated first-order trend surface s(x, y) from model (3), on th
 </div>
 </div>
 </section>
+<section id="borderlands-does-proximity-to-an-international-border-matter" class="level3">
+<h3 class="anchored" data-anchor-id="borderlands-does-proximity-to-an-international-border-matter">Borderlands: does proximity to an international border matter?</h3>
+<p>Kenya’s land borders run through very different regions: the arid, pastoralist north and north-east (Somalia, Ethiopia, South Sudan), the agricultural west (Uganda) and the south (Tanzania). We identify border counties as those sharing more than 5 km of boundary with a neighbouring country, compute each cluster’s distance to the nearest land border, and define a cluster as being in a borderland if it lies within 50 km of it.</p>
+<div id="cell-fig-border-map" class="cell">
+<div class="cell-output-display">
+<div id="fig-border-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-border-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-border-map-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Female employment by county, with Kenya’s international land borders coloured by neighbouring country. Border counties are labelled."><img src="index_files/figure-html/fig-border-map-1.png" class="img-fluid figure-img" width="768"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-border-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Female employment by county, with Kenya’s international land borders coloured by neighbouring country. Border counties are labelled.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div id="tbl-border-counties" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-border-counties-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Border counties: neighbouring country, length of shared border, female employment and mean round-trip time to water.
+</figcaption>
+<div aria-describedby="tbl-border-counties-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 26%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">County</th>
+<th style="text-align: left;">Borders</th>
+<th style="text-align: right;">Shared border (km)</th>
+<th style="text-align: left;">Employment rate</th>
+<th style="text-align: right;">Mean water minutes</th>
+<th style="text-align: left;">LISA type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Marsabit</td>
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: right;">412</td>
+<td style="text-align: left;">6%</td>
+<td style="text-align: right;">82.6</td>
+<td style="text-align: left;">Low-Low</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mandera</td>
+<td style="text-align: left;">Ethiopia, Somalia</td>
+<td style="text-align: right;">525</td>
+<td style="text-align: left;">5%</td>
+<td style="text-align: right;">34.7</td>
+<td style="text-align: left;">Low-Low</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wajir</td>
+<td style="text-align: left;">Ethiopia, Somalia</td>
+<td style="text-align: right;">264</td>
+<td style="text-align: left;">15%</td>
+<td style="text-align: right;">48.7</td>
+<td style="text-align: left;">Low-Low</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Turkana</td>
+<td style="text-align: left;">Ethiopia, South Sudan, Uganda</td>
+<td style="text-align: right;">658</td>
+<td style="text-align: left;">52%</td>
+<td style="text-align: right;">65.7</td>
+<td style="text-align: left;">High-Low</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Garissa</td>
+<td style="text-align: left;">Somalia</td>
+<td style="text-align: right;">258</td>
+<td style="text-align: left;">19%</td>
+<td style="text-align: right;">17.2</td>
+<td style="text-align: left;">Low-Low</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kajiado</td>
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">229</td>
+<td style="text-align: left;">57%</td>
+<td style="text-align: right;">25.8</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kwale</td>
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">106</td>
+<td style="text-align: left;">24%</td>
+<td style="text-align: right;">28.1</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Narok</td>
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: left;">44%</td>
+<td style="text-align: right;">29.3</td>
+<td style="text-align: left;">Low-High</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Taita Taveta</td>
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">174</td>
+<td style="text-align: left;">50%</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Migori</td>
+<td style="text-align: left;">Tanzania, Uganda</td>
+<td style="text-align: right;">137</td>
+<td style="text-align: left;">60%</td>
+<td style="text-align: right;">26.0</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bungoma</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: left;">56%</td>
+<td style="text-align: right;">24.1</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Busia</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: left;">55%</td>
+<td style="text-align: right;">27.4</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Homa Bay</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: left;">58%</td>
+<td style="text-align: right;">17.4</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Siaya</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: left;">40%</td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trans-Nzoia</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: left;">41%</td>
+<td style="text-align: right;">20.7</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West Pokot</td>
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: left;">20%</td>
+<td style="text-align: right;">33.7</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div id="tbl-border-zones" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-border-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: DHS clusters by borderland (within 50 km of the named country’s border) versus the interior.
+</figcaption>
+<div aria-describedby="tbl-border-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 28%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Zone</th>
+<th style="text-align: right;">Clusters</th>
+<th style="text-align: right;">Employment rate</th>
+<th style="text-align: right;">Mean water minutes</th>
+<th style="text-align: right;">Share poor water (&gt;30 min)</th>
+<th style="text-align: right;">Share urban</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Interior</td>
+<td style="text-align: right;">1353</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">22.07</td>
+<td style="text-align: right;">0.23</td>
+<td style="text-align: right;">0.41</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">75.53</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Somalia</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">31.20</td>
+<td style="text-align: right;">0.55</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">South Sudan</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">33.17</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">25.95</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">0.26</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">22.58</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.33</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div id="tbl-border-lisa" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-border-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Local Moran’s I cluster type, border versus interior counties.
+</figcaption>
+<div aria-describedby="tbl-border-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 23%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">County</th>
+<th style="text-align: right;">High-Low</th>
+<th style="text-align: right;">Low-High</th>
+<th style="text-align: right;">Low-Low</th>
+<th style="text-align: right;">Not significant</th>
+<th style="text-align: right;">High-High</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Border county</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Interior county</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div id="tbl-border-gam" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-border-gam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Odds of employment in each borderland relative to the interior, controlling for water time, urban status, education and wealth (quasi-binomial GAM, no spatial smooth).
+</figcaption>
+<div aria-describedby="tbl-border-gam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Within 50 km of</th>
+<th style="text-align: right;">Odds ratio vs interior</th>
+<th style="text-align: left;">95% CI</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: right;">0.301</td>
+<td style="text-align: left;">0.19–0.47</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Somalia</td>
+<td style="text-align: right;">0.203</td>
+<td style="text-align: left;">0.12–0.36</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">South Sudan</td>
+<td style="text-align: right;">2.043</td>
+<td style="text-align: left;">0.73–5.70</td>
+<td style="text-align: right;">0.172</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tanzania</td>
+<td style="text-align: right;">1.353</td>
+<td style="text-align: left;">1.14–1.61</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Uganda</td>
+<td style="text-align: right;">0.943</td>
+<td style="text-align: left;">0.84–1.06</td>
+<td style="text-align: right;">0.323</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Allowing the water effect to differ near borders (model 3 plus a water × borderland interaction), the interaction odds ratio is 0.99 (p = 0.618): values below 1 mean long water trips are more strongly associated with low employment in borderlands than in the interior.</p>
+</section>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
@@ -515,10 +960,10 @@ Figure&nbsp;8: Estimated first-order trend surface s(x, y) from model (3), on th
 <div id="fig-wpdx" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-wpdx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-wpdx-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: WPdx functional water points. Coverage reflects where organisations report, not where water exists."><img src="index_files/figure-html/fig-wpdx-1.png" class="img-fluid figure-img" width="672"></a>
+<a href="index_files/figure-html/fig-wpdx-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: WPdx functional water points. Coverage reflects where organisations report, not where water exists."><img src="index_files/figure-html/fig-wpdx-1.png" class="img-fluid figure-img" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wpdx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: WPdx functional water points. Coverage reflects where organisations report, not where water exists.
+Figure&nbsp;10: WPdx functional water points. Coverage reflects where organisations report, not where water exists.
 </figcaption>
 </figure>
 </div>
@@ -526,11 +971,43 @@ Figure&nbsp;9: WPdx functional water points. Coverage reflects where organisatio
 </div>
 <p>16 of 47 counties have fewer than 10 WPdx points, so WPdx cannot serve as a national measure of water infrastructure.</p>
 </section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<section id="conclusion" class="level2 unnumbered">
+
+
 </section>
 
-</main>
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Conclusion</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-anselin_local_1995" class="csl-entry" role="listitem">
+Anselin, Luc. 1995. <span>“Local Indicators of Spatial Association—<span>LISA</span>.”</span> <em>Geographical Analysis</em> 27 (2): 93–115.
+</div>
+<div id="ref-baddeley_spatial_2015" class="csl-entry" role="listitem">
+Baddeley, Adrian, Ege Rubak, and Rolf Turner. 2015. <em>Spatial Point Patterns: Methodology and Applications with <span>R</span></em>. Chapman; Hall/CRC.
+</div>
+<div id="ref-ilahi_public_2000" class="csl-entry" role="listitem">
+Ilahi, Nadeem, and Franque Grimard. 2000. <span>“Public Infrastructure and Private Costs: Water Supply and Time Allocation of Women in Rural <span>Pakistan</span>.”</span> <em>Economic Development and Cultural Change</em> 49 (1): 45–75.
+</div>
+<div id="ref-koolwal_access_2013" class="csl-entry" role="listitem">
+Koolwal, Gayatri, and Dominique van de Walle. 2013. <span>“Access to Water, Women’s Work, and Child Outcomes.”</span> <em>Economic Development and Cultural Change</em> 61 (2): 369–405.
+</div>
+<div id="ref-kumari_economic_2018" class="csl-entry" role="listitem">
+Kumari, Reena. 2018. <span>“Economic Growth, Disparity, and Determinants of Female Labor Force Participation: A Research Agenda.”</span> <em>World Journal of Entrepreneurship, Management and Sustainable Development</em> 14 (2): 138–52.
+</div>
+<div id="ref-lungo_geospatial_2025" class="csl-entry" role="listitem">
+Lungo, J. 2025. <span>“Geospatial Analysis of Water Sources Accessibility.”</span>
+</div>
+<div id="ref-nygren_relationship_2016" class="csl-entry" role="listitem">
+<span class="nocase">Nygren, Benjamin L., Ciara E. O’Reilly, Anu Rajasingham, Richard Omore, Maurice Ombok, Alex O. Awuor, others, and Eric D. Mintz</span>. 2016. <span>“The Relationship Between Distance to Water Source and Moderate-to-Severe Diarrhea in the <span>Global Enterics Multi-Center Study</span> in <span>Kenya</span>, 2008–2011.”</span> <em>The American Journal of Tropical Medicine and Hygiene</em> 94 (5): 1143–49.
+</div>
+<div id="ref-wood_generalized_2017" class="csl-entry" role="listitem">
+Wood, Simon N. 2017. <em>Generalized Additive Models: An Introduction with <span>R</span></em>. 2nd ed. Chapman; Hall/CRC.
+</div>
+<div id="ref-yadav_gender_2026" class="csl-entry" role="listitem">
+Yadav, M., and P. Chinnasamy. 2026. <span>“Gender Issues Due to Water Scarcity: A Review with Empirical Evidence from <span>Parbhani, Maharashtra</span>.”</span> <em>World Water Policy</em> 12: e70087.
+</div>
+<div id="ref-yang_gis_2014" class="csl-entry" role="listitem">
+Yang, Minghui, Frieke van Coillie, Min Liu, Robert De Wulf, Luc Hens, and Xiaokun Ou. 2014. <span>“A <span>GIS</span> Approach to Estimating Tourists’ Off-Road Use in a Mountainous Protected Area of <span>Northwest Yunnan, China</span>.”</span> <em>Mountain Research and Development</em> 34 (2): 107–17.
+</div>
+</div></section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
