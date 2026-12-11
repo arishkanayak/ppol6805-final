@@ -1,137 +1,504 @@
 ---
-title: "Coup-Proofing via Capital Relocation"
-subtitle: "PPOL 6805 / DSAN 6750: GIS for Spatial Data Science"
+title: "Tapped Out? Water Infrastructure and Female Employment in Kenya"
+subtitle: "PPOL 6805 / DSAN 6750 Final Project"
 authors:
-  - name: Jeff Jacobs
-    email: jj1088@georgetown.edu
+  - name: Arishka Nayak
+    email: an1082@georgetown.edu
     affiliation: Georgetown University
     corresponding: true
 df-print: kable
 bibliography: GIS_Manuscript.bib
 csl: chicago-17-no-url.csl
+execute:
+  echo: false
+  warning: false
+  message: false
 title-block-banner: "#E69F0095"
 title-block-banner-color: "black"
 format:
   html:
     df-print: kable
-    include-in-header:
-      text: |
-        <script type='module' src='https://js.arcgis.com/4.34/embeddable-components/'></script>
   pdf:
-    # https://quarto.org/docs/reference/formats/pdf.html
     link-citations: true
 prefer-html: true
 ---
 
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(sf)
+library(haven)
+library(spdep)
+library(spatstat)
+library(patchwork)
+library(mgcv)
+library(knitr)
+
+set.seed(6750)
+nsim     <- 199          # use 199 while drafting
+data_dir <- "clean"
+
+clusters     <- st_read(file.path(data_dir, "clusters.gpkg"),     quiet = TRUE)
+counties     <- st_read(file.path(data_dir, "counties.gpkg"),     quiet = TRUE)
+kenya        <- st_read(file.path(data_dir, "kenya.gpkg"),        quiet = TRUE)
+water_points <- st_read(file.path(data_dir, "water_points.gpkg"), quiet = TRUE)
+women        <- read_rds(file.path(data_dir, "women.rds"))
+
+# Runs slow code once, saves the result, and reads it back on later renders.
+# Delete clean/*_999.rds (or *_199.rds) to force a re-run.
+cached <- function(name, expr) {
+  path <- file.path(data_dir, paste0(name, "_", nsim, ".rds"))
+  if (file.exists(path)) return(read_rds(path))
+  out <- expr
+  write_rds(out, path)
+  out
+}
+
+
+# Progress log: for simulations
+prog <- new.env(); prog$n <- 0; prog$label <- ""
+progress_file <- file.path(data_dir, "progress.log")
+tick <- function(label) {
+  if (label != prog$label) { prog$n <- 0; prog$label <- label }
+  prog$n <- prog$n + 1
+  cat(format(Sys.time(), "%H:%M:%S"), label, prog$n, "of", 2* nsim, "\n",
+      file = progress_file, append = TRUE)
+}
+rlabel_tick        <- function(X, label)         { tick(label); rlabel(X) }
+rlabel_within_tick <- function(X, strata, label) { tick(label); rlabel_within(X, strata) }
+```
+
 ## Introduction
+For women, the social costs of water scarcity, apart from their effects on public health, are also measured in time. In many communities, when water is not readily available, the task of fetching water falls disproportionately on women and girls. This time has high opportunity costs in the form of time spent on schooling, paid work or other productive activities. 
 
-Several previous studies have found robust relationships between spatial properties of a country's **capital city** and that country's propensity for ethnic and political **conflict** and **"instability"**.
+In 2022, Kenya’s Demographic Health Survey showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on premises. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the house, compared with the 6.6 minutes for men. In rural areas, this rises to 34.1 minutes for women. Taken together, these figures are indicative of the unequal distribution of the time burden from domestic work and how access to basic infrastructure can change the patterns of women’s productivity. 
 
-Perceptions of this linkage also have an effect on "coup-proofing" decisions made by national governments. A recent BBC interview with Equatorial Guinea's President Teodoro Obiang, for example, highlighted this as a factor behind his decision to relocate the capital city:
+Building on this evidence, the core aim of this project is to investigate the relationship between the geographical distribution of water sources and women’s paid employment. The idea is to understand whether disparities in access to basic infrastructure coincide with disparities in women’s economic participation. Using georeferenced Kenya Demographic and Health Survey data, Water Point Data Exchange records, and population data, I map the distribution of female employment and water infrastructure across Kenya. The research question and hypothesis of interest are as follows: 
 
-> It's the remoteness of Oyala that makes it so appealing to President Obiang. In a rare interview he described how rebels had recently plotted a seaborne assault on his palace in the current capital, Malabo. 'We need a secure place for my government and for future governments. That's why we have created Oyala, to guarantee the government of Equatorial Guinea.' [@sackur_equatorial_2012]
-
-This case is far from exceptional, as an even more recent *Washington Post* article points out with respect to Myanmar's decision to move its capital from Yangon to Naypyidaw:
-
-> Analysts have described the decision as motivated by a desire to secure the military’s seat of power from any threat of protests or invasions. [@berger_myanmars_2021]
-
-Most of these studies, however, are based on observations of **conflict events**. In this study, we study the more fundamental variable of a capital's distance from the **population centroid** of the country.
+**Hypothesis.** (1) Female employment is spatially clustered across Kenya
+(a second-order property). (2) DHS clusters with long water-collection times
+sit in areas of low female employment, *beyond* what the broad north–south
+gradient (a first-order trend) would produce.
 
 ## Literature Review
 
-@campante_capital_2019 analyzes the relationship between the distance to a **capital city** and the **appearance of conflict** in a given country. Their two key findings are that:
-
-> Conflict is more likely to emerge (and dislodge incumbents) closer to the capital
-
-and
-
-> Isolated capitals are associated with misgovernance.
-
-This first finding is illustrated in @fig-conflict-dist.
-
-![The "core" finding in @campante_capital_2019, where the probability of conflict decreases with distance from a national capital, and where this effect is *greater* for less-dense states.](images/conflict_dist.svg){#fig-conflict-dist}
-
-Within the political economy literature, a series of studies starting with @nunn_ruggedness_2012 have shown how the effects of geospatial features like "terrain ruggedness" can differ wildly (e.g., can flip signs) between African and non-African states due to the history of slave-raiding and its effect on societal levels of trust [@nunn_slave_2011]. @herbst_states_2000 thus "zooms in" specifically on the effect of capital-to-population distance on political instability within Sub-Saharan Africa.
-
-This historically-informed focus on postcolonial state-building provides a more nuanced view, wherein the single independent variable (distance to national capital) used in studies like @campante_capital_2019 is disaggregated into something like "distribution of major population centers relative to national capital".
-
-This disaggregation, in turn, allows **first-order** and **second-order** GIS measures to be used to define and test hypotheses about the relationship between geography and political instability. First, "population centers" are defined based on first-order **population intensity functions**: subregions whose mean population intensity is above a certain threshold are interpreted as potentially "rebellious" population centers, over which that the central government in the capital aims to maximize control^[Sociologically, @herbst_states_2000 thus follows the "Weberian" definition of the state, as the entity possessing a monopoly over the legally-legitimized use of violence over a certain territory [@weber_vocation_1919].]. The *difficulty* of exerting this control is then defined based on a second-order **pairwise correlation functions**, where greater average distances between *pairs* of population centers are hypothesized to cause greater instability.
-
-As shown in @fig-5-2, for example, @herbst_states_2000 classifies the Democratic Republic of the Congo as a state with "difficult" population density based on these criteria, since the **capital** and largest city (Kinshasa) in the far west of the country is extremely distant from the next two largest cities (Mbuji-Mayi near the direct center and Lubumbashi in the far southeast). In contrast, Benin's population density is classified as "favorable", as density decreases with almost perfect exponential decay per increase in distance from the capital (Porto-Novo) and largest city (Cotonou), both in the far south of the country.
-
-:::: {layout="[1,1]" layout-align="center"}
-
-![Example countries with population distributions classified as "favorable" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-2.svg){#fig-5-2 fig-align="center"}
-
-![Example countries with population distributions classified as "difficult" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-4.svg){#fig-5-4 fig-align="center"}
-
-::::
 
 ## Methodology
 
-The **population centroids** we use herein might require some explanation, since the term "centroid" can be ambiguous. Here, we draw on the population centroid definition (along with the data) used in @hall_population_2019.
+### Data
+
+[Kenya DHS 2022 via IPUMS DHS: women 15–49; employment = currently working
+(CURRWORK); paid work = cash or cash + in kind in past year. Water = household
+round-trip minutes to the main drinking-water source (on premises = 0).
+Clusters carry displaced GPS (up to 2 km urban, 5 km rural, 1% up to 10 km),
+so no analysis uses distances under 10 km. County boundaries from GADM;
+water points from WPdx.]
+
+```{r}
+#| label: build-ppp
+#| include: false
+kenya_km <- kenya %>% st_simplify(dTolerance = 5000) %>% st_geometry()
+win      <- as.owin(kenya_km / 1000)
+
+pts <- clusters %>%
+  filter(!is.na(mean_water_min), !is.na(emp_rate)) %>%
+  mutate(x = st_coordinates(.)[, 1] / 1000,
+         y = st_coordinates(.)[, 2] / 1000) %>%
+  st_drop_geometry()
+pts <- pts[inside.owin(pts$x, pts$y, win), ]
+
+emp_cut <- median(pts$emp_rate)
+pts <- pts %>%
+  mutate(emp_label   = factor(if_else(emp_rate >= emp_cut, "high", "low")),
+         water_label = factor(if_else(mean_water_min > 30, "poor", "good")))
+
+X_emp  <- ppp(pts$x, pts$y, window = win, marks = pts$emp_label)
+X_cont <- ppp(pts$x, pts$y, window = win, marks = pts$emp_rate)
+
+# Strata for the restricted null: county x urban
+strata <- interaction(pts$county_code, pts$urban, drop = TRUE)
+```
+
+The analysis uses `r nrow(pts)` DHS clusters. A cluster is "high employment"
+if its rate is at or above the median (`r scales::percent(emp_cut, 1)`), and
+has "poor water access" if its mean round trip exceeds 30 minutes (the SDG
+basic-service threshold).
+
+### Methods
+
+**Second-order (clustering of employment).** Global and local Moran's I
+across counties, Moran's I across clusters (8 nearest neighbours), and a
+cumulative mark correlation function: for each distance $r$, the mean of
+$m_i m_j$ over all cluster pairs within $r$ km, divided by $\bar m^2$, where
+$m_i$ is cluster $i$'s employment rate. Values above 1 mean nearby clusters
+have more similar employment than random pairs.
+
+**Water and employment.** Test 1 compares the share of high-employment
+clusters along the smoothed water-time surface, using kernel intensity
+ratios $\hat\rho_{high}(z)/\hat\rho_{all}(z)$. Test 2 uses
+
+$$
+D(r) = \frac{1}{n_L}\sum_{i \in L} p_i(r) \;-\; \frac{1}{n_H}\sum_{i \in H} p_i(r),
+$$
+
+where $p_i(r)$ is the share of cluster $i$'s neighbours within $r$ km that
+have poor water access.
+
+**Null hypotheses.** Cluster locations are fixed by the survey design, so
+both tests use *random labelling*: employment labels are permuted
+`r nsim` times. Permuting across all of Kenya destroys the north–south
+gradient, so we also use *stratified* random labelling, which permutes only
+within county × urban strata. An association that survives the stratified
+null is not explained by between-county or urban–rural differences.
+Envelopes are global (simultaneous) envelopes, and each test is summarised by
+one Monte Carlo p-value.
+
+**Regression.** A binomial GAM at the cluster level:
+
+$$
+\text{logit}\,\Pr(\text{employed}_{ij}) = \beta_0 + \beta_1 \log_2(1 + W_j)
++ \gamma' X_j + f(x_j, y_j),
+$$
+
+where $W_j$ is mean water minutes, $X_j$ holds urban status, the share of
+women with secondary education or more, and mean wealth quintile, and
+$f(\cdot)$ is a thin-plate spline over the coordinates, i.e. the first-order
+trend. $e^{\beta_1}$ is the odds ratio for a doubling of water time.
 
 ## Exploratory Data Analysis (EDA)
 
-Here we plot the base GIS objects we're analyzing: the location of each **capital city** (in purple) and each **population centroid** (in yellow).
-
 ```{r}
-#| label: imports
-library(tidyverse) |> suppressPackageStartupMessages()
-library(sf) |> suppressPackageStartupMessages()
-library(mapview) |> suppressPackageStartupMessages()
-# Fixes "API Key Required" message
-mapviewOptions(basemaps = c("Esri.WorldGrayCanvas","Stadia.AlidadeSmoothDark","OpenStreetMap", "Esri.WorldImagery", "OpenTopoMap"))
-library(units) |> suppressPackageStartupMessages()
-cb_palette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+#| label: fig-county-maps
+#| fig-cap: "Female employment (left) and round-trip time to water (right) by county."
+#| fig-width: 10
+#| fig-height: 6
+map_emp <- ggplot(counties) +
+  geom_sf(aes(fill = emp_rate), colour = "white", linewidth = 0.2) +
+  scale_fill_viridis_c(labels = scales::percent, name = NULL) +
+  labs(title = "Women currently working") + theme_void()
+map_water <- ggplot(counties) +
+  geom_sf(aes(fill = mean_water_min), colour = "white", linewidth = 0.2) +
+  scale_fill_viridis_c(option = "magma", direction = -1, name = "minutes") +
+  labs(title = "Average round trip to fetch water") + theme_void()
+map_emp + map_water
 ```
 
 ```{r}
-#| label: load-eda
-merged_long_sf <- readRDS("data/merged_long_sf.rds")
-mapview(merged_long_sf, zcol="name", cex=4, label="geounit")
+#| label: fig-scatter
+#| fig-cap: "Employment against water time, one point per DHS cluster."
+pts %>%
+  mutate(area = if_else(urban == 1, "Urban", "Rural")) %>%
+  ggplot(aes(mean_water_min, emp_rate, colour = area)) +
+  geom_point(alpha = 0.3, size = 1) +
+  geom_smooth(method = "loess", se = FALSE) +
+  scale_x_continuous(trans = "log1p", breaks = c(0, 5, 15, 30, 60, 120, 240)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Average round trip to water (minutes, log scale)",
+       y = "Women currently working", colour = NULL) +
+  theme_minimal()
 ```
 
-We then construct an **area-normalized** measure of capital-centroid distance $\text{dist}^{\textsf{AN}}$, using the formula
-
-$$
-\text{dist}^{\textsf{AN}}_i = \text{dist}_i / \sqrt{\text{area}_i}.
-$$
-
-A plot of this measure by country looks as follows:
+The county-level correlation between employment and water time is
+`r round(cor(counties$emp_rate, counties$mean_water_min), 2)`; across clusters
+it is `r round(cor(pts$emp_rate, pts$mean_water_min), 2)`.
 
 ```{r}
-#| label: plot-area
-merged_area_sf <- readRDS("data/merged_area_sf.rds")
-# Uncomment to export to geojson
-# merged_area_sf |> st_write("data/merged_area_sf.geojson")
-mapview(merged_area_sf, zcol="scaled_dist")
+#| label: tbl-moran
+#| tbl-cap: "Global Moran's I (permutation test)."
+nb <- poly2nb(counties, queen = TRUE)
+lw <- nb2listw(nb, style = "W", zero.policy = TRUE)
+moran_emp   <- moran.mc(counties$emp_rate,       lw, nsim = nsim, zero.policy = TRUE)
+moran_water <- moran.mc(counties$mean_water_min, lw, nsim = nsim, zero.policy = TRUE)
+
+knn_lw <- nb2listw(knn2nb(knearneigh(cbind(pts$x, pts$y), k = 8)), style = "W")
+moran_cl <- moran.mc(pts$emp_rate, knn_lw, nsim = nsim)
+
+bivariate_moran <- function(x, y, listw, nsim) {
+  zx  <- as.numeric(scale(x)); zy <- as.numeric(scale(y))
+  obs <- sum(zx * lag.listw(listw, zy, zero.policy = TRUE)) / length(zx)
+  sims <- replicate(nsim, sum(zx * lag.listw(listw, sample(zy), zero.policy = TRUE)) / length(zx))
+  list(I = obs, p = (sum(abs(sims) >= abs(obs)) + 1) / (nsim + 1))
+}
+biv <- bivariate_moran(counties$emp_rate, counties$mean_water_min, lw, nsim)
+
+tibble(
+  Measure = c("Employment, counties (queen)", "Water time, counties (queen)",
+              "Employment vs neighbours' water time (bivariate)",
+              "Employment, clusters (8 nearest neighbours)"),
+  `Moran's I` = c(moran_emp$statistic, moran_water$statistic, biv$I, moran_cl$statistic),
+  `p-value`   = c(moran_emp$p.value, moran_water$p.value, biv$p, moran_cl$p.value)
+) %>% kable(digits = 3)
 ```
 
-If the data was too big for `mapview`, the following is the same map hosted on ArcGIS and embedded here:
+```{r}
+#| label: fig-lisa
+#| fig-cap: "Local Moran's I clusters of female employment (p < 0.05)."
+lisa <- localmoran(counties$emp_rate, lw, zero.policy = TRUE)
+counties <- counties %>%
+  mutate(z_emp = as.numeric(scale(emp_rate)),
+         lag_emp = lag.listw(lw, z_emp, zero.policy = TRUE),
+         lisa_p = lisa[, 5],
+         lisa_type = case_when(lisa_p > 0.05 ~ "Not significant",
+                               z_emp > 0 & lag_emp > 0 ~ "High-High",
+                               z_emp < 0 & lag_emp < 0 ~ "Low-Low",
+                               z_emp > 0 & lag_emp < 0 ~ "High-Low",
+                               TRUE ~ "Low-High"))
+ggplot(counties) +
+  geom_sf(aes(fill = lisa_type), colour = "white", linewidth = 0.2) +
+  scale_fill_manual(values = c("High-High" = "#b2182b", "Low-Low" = "#2166ac",
+                               "High-Low" = "#f4a582", "Low-High" = "#92c5de",
+                               "Not significant" = "grey90"), name = NULL) +
+  theme_void()
+```
 
-<!-- Add custom element to <body> of your page -->
-<arcgis-embedded-map style="height:600px;width:100%;" item-id="138b4cf3f5e54863bd76d97b515124b1" theme="light" heading-enabled legend-enabled share-enabled center="12.539048194882033,32.107397539485724"scale="147914381.8978885" portal-url="https://georgetownuniv.maps.arcgis.com"></arcgis-embedded-map>
+```{r}
+#| label: fig-intensity
+#| fig-cap: "Kernel intensity of all clusters (left) and share of clusters with high employment (right), σ = 25 km."
+#| fig-width: 10
+#| fig-height: 5
+par(mfrow = c(1, 2), mar = c(1, 1, 2, 2))
+plot(density(unmark(X_emp), sigma = 25), main = "All clusters")
+plot(relrisk(X_emp, sigma = 25, casecontrol = FALSE)$high, main = "Share high-employment")
+```
 
 ## Hypothesis Testing (Regression)
 
+### Is employment spatially clustered?
+
 ```{r}
-#| label: load-regression-data
-merged_sub_sf <- readRDS("data/merged_sub_sf.rds")
-merged_sub_sf |> head()
+#| label: fig-markcorr
+#| fig-cap: "Cumulative mark correlation of cluster employment rates: the average product of employment rates for cluster pairs within r km, relative to the overall mean squared. Values above 1 mean nearby clusters have more similar employment than random pairs. Grey: global envelope from random labelling."
+cp_m <- closepairs(X_cont, rmax = 150, what = "ijd")
+r_m  <- seq(10, 150, by = 5)
+
+mark_corr_fun <- function(X, ...) {
+  m    <- marks(X)
+  prod <- m[cp_m$i] * m[cp_m$j]
+  k    <- sapply(r_m, function(r) mean(prod[cp_m$d <= r])) / mean(m)^2
+  fv(data.frame(r = r_m, k = k, theo = 1),
+     argu = "r", valu = "k", fmla = . ~ r,
+     labl = c("r", "k[mm](r)", "k[theo](r)"),
+     desc = c("distance (km)", "cumulative mark correlation", "no spatial correlation"))
+}
+
+env_mark <- cached("env_mark_fast", envelope(
+  X_cont, fun = mark_corr_fun, nsim = nsim,
+  simulate = expression(rlabel_tick(X_cont, "Mark correlation")),
+  global = TRUE, savefuns = TRUE, verbose = FALSE))
+
+plot(env_mark, legend = FALSE, main = "",
+     xlab = "Distance r (km)", ylab = "Cumulative mark correlation")
+```
+### Water access and employment: point-pattern tests
+
+```{r}
+#| label: tests-setup
+#| include: false
+# Stratified random labelling: shuffle labels only within county x urban
+rlabel_within <- function(X, strata) {
+  m <- marks(X)
+  for (idx in split(seq_along(m), strata)) {
+    if (length(idx) > 1) m[idx] <- m[idx[sample.int(length(idx))]]
+  }
+  marks(X) <- m
+  X
+}
+
+# --- Test 1 ingredients
+X_water  <- ppp(pts$x, pts$y, window = win, marks = pts$mean_water_min)
+Z_water  <- Smooth(X_water, sigma = 25)
+z_at_pts <- Z_water[X_emp]
+z_grid   <- seq(quantile(z_at_pts, 0.01), quantile(z_at_pts, 0.95), length.out = 100)
+rho_all  <- as.function(rhohat(unmark(X_emp), Z_water, adjust = 2))
+
+share_high_fun <- function(X, ...) {
+  rho_high <- as.function(rhohat(split(X)$high, Z_water, adjust = 2))
+  fv(data.frame(z = z_grid, share = rho_high(z_grid) / rho_all(z_grid),
+                theo = mean(marks(X) == "high")),
+     argu = "z", valu = "share", fmla = . ~ z,
+     labl = c("z", "share(z)", "share[theo](z)"),
+     desc = c("water time", "share high-employment", "no relationship"))
+}
+
+# --- Test 2 ingredients
+poor_water <- as.numeric(pts$water_label == "poor")
+n_pts <- npoints(X_emp)
+r_km  <- seq(10, 150, by = 5)
+cp    <- closepairs(X_emp, rmax = max(r_km), what = "ijd")
+nbr_share <- sapply(r_km, function(r) {
+  keep   <- cp$d <= r
+  n_nbrs <- tabulate(cp$i[keep], nbins = n_pts)
+  n_poor <- tabulate(cp$i[keep & poor_water[cp$j] == 1], nbins = n_pts)
+  ifelse(n_nbrs > 0, n_poor / n_nbrs, NA)
+})
+neighbour_diff_fun <- function(X, ...) {
+  low <- marks(X) == "low"
+  D <- colMeans(nbr_share[low, , drop = FALSE], na.rm = TRUE) -
+       colMeans(nbr_share[!low, , drop = FALSE], na.rm = TRUE)
+  fv(data.frame(r = r_km, D = D, theo = 0),
+     argu = "r", valu = "D", fmla = . ~ r,
+     labl = c("r", "D(r)", "D[theo](r)"),
+     desc = c("distance (km)", "difference in poor-water neighbours", "unrelated"))
+}
+
+run_env <- function(fun, sim_expr) {
+  envelope(X_emp, fun = fun, simulate = sim_expr, nsim = nsim,
+           global = TRUE, savefuns = TRUE, verbose = FALSE)
+}
+
+env_t1_plain <- cached("env_t1_plain", run_env(share_high_fun,     expression(rlabel_tick(X_emp, "Test 1 plain"))))
+env_t1_strat <- cached("env_t1_strat", run_env(share_high_fun,     expression(rlabel_within_tick(X_emp, strata, "Test 1 stratified"))))
+env_t2_plain <- cached("env_t2_plain", run_env(neighbour_diff_fun, expression(rlabel_tick(X_emp, "Test 2 plain"))))
+env_t2_strat <- cached("env_t2_strat", run_env(neighbour_diff_fun, expression(rlabel_within_tick(X_emp, strata, "Test 2 stratified"))))
+
+# One-number Monte Carlo test from the saved simulated curves
+mc_test <- function(env, stat, alternative = c("greater", "less")) {
+  alternative <- match.arg(alternative)
+  sims  <- as.data.frame(attr(env, "simfuns"))
+  arg   <- sims[[1]]
+  T_obs <- stat(arg, env$obs)
+  T_sim <- apply(as.matrix(sims[, -1]), 2, function(y) stat(arg, y))
+  n_ext <- if (alternative == "greater") sum(T_sim >= T_obs) else sum(T_sim <= T_obs)
+  tibble(Statistic = T_obs, `p-value` = (n_ext + 1) / (length(T_sim) + 1))
+}
+slope_stat <- function(z, y) coef(lm(y ~ z))[[2]]          # Test 1: slope of share on water time
+mean_stat  <- function(r, y) mean(y, na.rm = TRUE)         # Test 2 / markcorr: average over r
 ```
 
 ```{r}
-#| label: plot-regression
-merged_sub_sf |> ggplot(aes(x=scaled_dist, y=total_score, label=NAME_ENGLI)) +
-  geom_point() +
-  geom_smooth(method='lm', formula= y~x) +
-  geom_text(size=4, nudge_y = 0.075) +
-  theme_classic()
+#| label: fig-test1
+#| fig-cap: "Test 1: share of high-employment clusters by smoothed water time. Left: labels shuffled across Kenya. Right: labels shuffled within county × urban strata. Grey: global envelopes."
+#| fig-width: 10
+#| fig-height: 5
+par(mfrow = c(1, 2))
+plot(env_t1_plain, legend = FALSE, main = "Random labelling",
+     xlab = "Smoothed round trip to water (min)", ylab = "Share high-employment")
+plot(env_t1_strat, legend = FALSE, main = "Stratified (county × urban)",
+     xlab = "Smoothed round trip to water (min)", ylab = "Share high-employment")
 ```
 
+```{r}
+#| label: fig-test2
+#| fig-cap: "Test 2: extra share of poor-water neighbours around low-employment clusters, D(r). Left: labels shuffled across Kenya. Right: within county × urban."
+#| fig-width: 10
+#| fig-height: 5
+par(mfrow = c(1, 2))
+plot(env_t2_plain, legend = FALSE, main = "Random labelling",
+     xlab = "Radius r (km)", ylab = "D(r)")
+plot(env_t2_strat, legend = FALSE, main = "Stratified (county × urban)",
+     xlab = "Radius r (km)", ylab = "D(r)")
+```
+
+```{r}
+#| label: tbl-tests
+#| tbl-cap: "Monte Carlo tests. Test 1 statistic: slope of the share curve on water time (H1: negative). Test 2: mean D(r), 10–150 km (H1: positive). Mark correlation: mean k_mm(r), 10–150 km (H1: above 1)."
+mark_stat <- function(r, y) mean(y[r >= 10 & r <= 150], na.rm = TRUE)
+bind_rows(
+  mc_test(env_mark,     mark_stat,  "greater") %>% mutate(Test = "Employment clustering (mark correlation)", Null = "Random labelling"),
+  mc_test(env_t1_plain, slope_stat, "less")    %>% mutate(Test = "1: Intensity vs water",        Null = "Random labelling"),
+  mc_test(env_t1_strat, slope_stat, "less")    %>% mutate(Test = "1: Intensity vs water",        Null = "Within county × urban"),
+  mc_test(env_t2_plain, mean_stat,  "greater") %>% mutate(Test = "2: Poor-water neighbours",     Null = "Random labelling"),
+  mc_test(env_t2_strat, mean_stat,  "greater") %>% mutate(Test = "2: Poor-water neighbours",     Null = "Within county × urban")
+) %>% select(Test, Null, Statistic, `p-value`) %>% kable(digits = 3)
+```
+
+### Regression: does the water effect survive the first-order trend?
+
+```{r}
+#| label: gam-data
+#| include: false
+women_num <- women %>%
+  mutate(across(c(EDUCLVL, WEALTHQ), ~ as.numeric(zap_labels(.x))))
+
+emp_counts <- women_num %>%
+  filter(!is.na(working_now)) %>%
+  group_by(dhsid = DHSID) %>%
+  summarise(n_valid = n(), n_work = sum(working_now),
+            share_secondary = mean(EDUCLVL %in% 2:3),   # check codes: count(women, EDUCLVL)
+            mean_wealth     = mean(WEALTHQ[WEALTHQ %in% 1:5]),
+            .groups = "drop")
+
+paid_counts <- women_num %>%
+  filter(!is.na(paid_cash)) %>%
+  group_by(dhsid = DHSID) %>%
+  summarise(n_paid_valid = n(), n_paid = sum(paid_cash), .groups = "drop")
+
+gdat <- pts %>%
+  left_join(emp_counts,  by = "dhsid") %>%
+  left_join(paid_counts, by = "dhsid") %>%
+  filter(n_valid > 0, !is.na(mean_wealth)) %>%
+  mutate(log2_water = log2(1 + mean_water_min))
+
+m1 <- gam(cbind(n_work, n_valid - n_work) ~ log2_water + urban,
+          family = quasibinomial, data = gdat, method = "REML")
+m2 <- gam(cbind(n_work, n_valid - n_work) ~ log2_water + urban +
+            share_secondary + mean_wealth,
+          family = quasibinomial, data = gdat, method = "REML")
+m3 <- gam(cbind(n_work, n_valid - n_work) ~ log2_water + urban +
+            share_secondary + mean_wealth + s(x, y, k = 100),
+          family = quasibinomial, data = gdat, method = "REML")
+m3_paid <- gam(cbind(n_paid, n_paid_valid - n_paid) ~ log2_water + urban +
+                 share_secondary + mean_wealth + s(x, y, k = 100),
+               family = quasibinomial, data = filter(gdat, n_paid_valid > 0),
+               method = "REML")
+```
+
+```{r}
+#| label: tbl-gam
+#| tbl-cap: "Odds ratio of employment for a doubling of round-trip water time (cluster-level quasi-binomial GAM). Residual Moran's I uses 8 nearest neighbours."
+knn_g <- nb2listw(knn2nb(knearneigh(cbind(gdat$x, gdat$y), k = 8)), style = "W")
+
+water_row <- function(m, label, w = knn_g) {
+  pt <- summary(m)$p.table["log2_water", ]
+  mi <- moran.mc(residuals(m, type = "deviance"), w, nsim = nsim)
+  tibble(Model = label,
+         `Odds ratio` = exp(pt[1]),
+         `95% CI` = sprintf("%.2f–%.2f", exp(pt[1] - 1.96 * pt[2]), exp(pt[1] + 1.96 * pt[2])),
+         `p-value` = pt[4],
+         `Residual Moran's I` = mi$statistic,
+         `Moran p` = mi$p.value)
+}
+
+knn_paid <- {
+  d <- filter(gdat, n_paid_valid > 0)
+  nb2listw(knn2nb(knearneigh(cbind(d$x, d$y), k = 8)), style = "W")
+}
+
+bind_rows(
+  water_row(m1, "(1) Water + urban"),
+  water_row(m2, "(2) + education, wealth"),
+  water_row(m3, "(3) + spatial trend s(x, y)"),
+  water_row(m3_paid, "(4) Paid cash work, as (3)", knn_paid)
+) %>% kable(digits = 3)
+```
+
+```{r}
+#| label: fig-trend
+#| fig-cap: "Estimated first-order trend surface s(x, y) from model (3), on the log-odds scale."
+plot(m3, select = 1, scheme = 2, too.far = 0.05, asp = 1,
+     main = "", xlab = "Easting (km)", ylab = "Northing (km)")
+plot(st_geometry(kenya_km / 1000), add = TRUE)
+```
 ## Discussion
+
+[Interpret. Limitations: cross-sectional, reverse causality (households with
+working women may afford piped water), GPS displacement, MAUP (county vs
+cluster results), the employment measure includes unpaid farm work, and the
+women-weighted household sample.]
+
+```{r}
+#| label: fig-wpdx
+#| fig-cap: "WPdx functional water points. Coverage reflects where organisations report, not where water exists."
+ggplot() +
+  geom_sf(data = counties, fill = "grey95", colour = "grey70", linewidth = 0.2) +
+  geom_sf(data = filter(water_points, functional), colour = "steelblue", size = 0.1, alpha = 0.3) +
+  theme_void()
+```
+
+`r sum(counties$n_water_points < 10)` of 47 counties have fewer than 10 WPdx
+points, so WPdx cannot serve as a national measure of water infrastructure.
 
 ## Conclusion
 
-Our evidence indicates that the spatial dynamics of **conflict** differ from the spatial dynamics of **misgovernance**.
+

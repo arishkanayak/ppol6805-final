@@ -94,39 +94,6 @@
 \makeatother
 
 
-% definitions for citeproc citations
-\NewDocumentCommand\citeproctext{}{}
-\NewDocumentCommand\citeproc{mm}{%
-  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
-\makeatletter
- % allow citations to break across lines
- \let\@cite@ofmt\@firstofone
- % avoid brackets around text for \cite:
- \def\@biblabel#1{}
- \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
-\makeatother
-\newlength{\cslhangindent}
-\setlength{\cslhangindent}{1.5em}
-\newlength{\csllabelwidth}
-\setlength{\csllabelwidth}{3em}
-\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
- {\begin{list}{}{%
-  \setlength{\itemindent}{0pt}
-  \setlength{\leftmargin}{0pt}
-  \setlength{\parsep}{0pt}
-  % turn on hanging indent if param 1 is 1
-  \ifodd #1
-   \setlength{\leftmargin}{\cslhangindent}
-   \setlength{\itemindent}{-1\cslhangindent}
-  \fi
-  % set entry spacing
-  \setlength{\itemsep}{#2\baselineskip}}}
- {\end{list}}
-\usepackage{calc}
-\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
-\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
-\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
-\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 
 
 
@@ -190,7 +157,7 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Coup-Proofing via Capital Relocation},
+  pdftitle={Tapped Out? Water Infrastructure and Female Employment in Kenya},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -199,15 +166,15 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Coup-Proofing via Capital Relocation}
+\title{Tapped Out? Water Infrastructure and Female Employment in Kenya}
 \usepackage{etoolbox}
 \makeatletter
 \providecommand{\subtitle}[1]{% add subtitle to \maketitle
   \apptocmd{\@title}{\par {\large #1 \par}}{}{}
 }
 \makeatother
-\subtitle{PPOL 6805 / DSAN 6750: GIS for Spatial Data Science}
-\author{Jeff Jacobs}
+\subtitle{PPOL 6805 / DSAN 6750 Final Project}
+\author{Arishka Nayak}
 \date{}
 \begin{document}
 \maketitle
@@ -215,233 +182,406 @@
 
 \subsection{Introduction}\label{introduction}
 
-Several previous studies have found robust relationships between spatial
-properties of a country's \textbf{capital city} and that country's
-propensity for \textbf{conflict} and \textbf{misgovernance}.
+For women, the social costs of water scarcity, apart from their effects
+on public health, are also measured in time. In many communities, when
+water is not readily available, the task of fetching water falls
+disproportionately on women and girls. This time has high opportunity
+costs in the form of time spent on schooling, paid work or other
+productive activities.
 
-Perceptions of this linkage also have an effect on ``coup-proofing''
-decisions made by national governments. A recent BBC interview with
-Equatorial Guinea's President Teodoro Obiang, for example, highlighted
-this as a factor behind his decision to relocate the capital city:
+In 2022, Kenya's Demographic Health Survey showed that women aged 15 or
+older were responsible for fetching water in about 69\% of households
+where there was no water source on premises. Furthermore, according to
+the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes
+per day supplying water and fuel for the house, compared with the 6.6
+minutes for men. In rural areas, this rises to 34.1 minutes for women.
+Taken together, these figures are indicative of the unequal distribution
+of the time burden from domestic work and how access to basic
+infrastructure can change the patterns of women's productivity.
 
-\begin{quote}
-It's the remoteness of Oyala that makes it so appealing to President
-Obiang. In a rare interview he described how rebels had recently plotted
-a seaborne assault on his palace in the current capital, Malabo. `We
-need a secure place for my government and for future governments. That's
-why we have created Oyala, to guarantee the government of Equatorial
-Guinea.' (\citeproc{ref-sackur_equatorial_2012}{Sackur 2012})
-\end{quote}
+Building on this evidence, the core aim of this project is to
+investigate the relationship between the geographical distribution of
+water sources and women's paid employment. The idea is to understand
+whether disparities in access to basic infrastructure coincide with
+disparities in women's economic participation. Using georeferenced Kenya
+Demographic and Health Survey data, Water Point Data Exchange records,
+and population data, I map the distribution of female employment and
+water infrastructure across Kenya. The research question and hypothesis
+of interest are as follows:
 
-This case is far from exceptional, as an even more recent
-\emph{Washington Post} article points out with respect to Myanmar's
-decision to move its capital from Yangon to Naypyidaw:
-
-\begin{quote}
-Analysts have described the decision as motivated by a desire to secure
-the military's seat of power from any threat of protests or invasions.
-(\citeproc{ref-berger_myanmars_2021}{Berger 2021})
-\end{quote}
-
-Most of these studies, however, are based on observations of
-\textbf{conflict events}. In this study, we study the more fundamental
-variable of a capital's distance from the \textbf{population centroid}
-of the country.
+\textbf{Hypothesis.} (1) Female employment is spatially clustered across
+Kenya (a second-order property). (2) DHS clusters with long
+water-collection times sit in areas of low female employment,
+\emph{beyond} what the broad north--south gradient (a first-order trend)
+would produce.
 
 \subsection{Literature Review}\label{literature-review}
 
-Campante, Do, and Guimaraes (\citeproc{ref-campante_capital_2019}{2019})
-analyzes the relationship between the location of a \textbf{capital
-city} and the degree of conflict and misgovernance in a given country.
-Their two key findings are that:
-
-\begin{quote}
-Conflict is more likely to emerge (and dislodge incumbents) closer to
-the capital
-\end{quote}
-
-and
-
-\begin{quote}
-Isolated capitals are associated with misgovernance.
-\end{quote}
-
-This first finding is illustrated in Figure~\ref{fig-conflict-dist}
-
-\begin{figure}
-
-\centering{
-
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/mediabag/images/conflict_dist.pdf}}
-
-}
-
-\caption{\label{fig-conflict-dist}}
-
-\end{figure}%
-
 \subsection{Methodology}\label{methodology}
 
-The \textbf{population centroids} we use herein might require some
-explanation, since the term ``centroid'' can be ambiguous.
+\subsubsection{Data}\label{data}
 
-Here, the population centroids are drawn from Hall et al.
-(\citeproc{ref-hall_population_2019}{2019})
+{[}Kenya DHS 2022 via IPUMS DHS: women 15--49; employment = currently
+working (CURRWORK); paid work = cash or cash + in kind in past year.
+Water = household round-trip minutes to the main drinking-water source
+(on premises = 0). Clusters carry displaced GPS (up to 2 km urban, 5 km
+rural, 1\% up to 10 km), so no analysis uses distances under 10 km.
+County boundaries from GADM; water points from WPdx.{]}
+
+The analysis uses 1667 DHS clusters. A cluster is ``high employment'' if
+its rate is at or above the median (52\%), and has ``poor water access''
+if its mean round trip exceeds 30 minutes (the SDG basic-service
+threshold).
+
+\subsubsection{Methods}\label{methods}
+
+\textbf{Second-order (clustering of employment).} Global and local
+Moran's I across counties, Moran's I across clusters (8 nearest
+neighbours), and a cumulative mark correlation function: for each
+distance \(r\), the mean of \(m_i m_j\) over all cluster pairs within
+\(r\) km, divided by \(\bar m^2\), where \(m_i\) is cluster \(i\)'s
+employment rate. Values above 1 mean nearby clusters have more similar
+employment than random pairs.
+
+\textbf{Water and employment.} Test 1 compares the share of
+high-employment clusters along the smoothed water-time surface, using
+kernel intensity ratios \(\hat\rho_{high}(z)/\hat\rho_{all}(z)\). Test 2
+uses
+
+\[
+D(r) = \frac{1}{n_L}\sum_{i \in L} p_i(r) \;-\; \frac{1}{n_H}\sum_{i \in H} p_i(r),
+\]
+
+where \(p_i(r)\) is the share of cluster \(i\)'s neighbours within \(r\)
+km that have poor water access.
+
+\textbf{Null hypotheses.} Cluster locations are fixed by the survey
+design, so both tests use \emph{random labelling}: employment labels are
+permuted 199 times. Permuting across all of Kenya destroys the
+north--south gradient, so we also use \emph{stratified} random
+labelling, which permutes only within county × urban strata. An
+association that survives the stratified null is not explained by
+between-county or urban--rural differences. Envelopes are global
+(simultaneous) envelopes, and each test is summarised by one Monte Carlo
+p-value.
+
+\textbf{Regression.} A binomial GAM at the cluster level:
+
+\[
+\text{logit}\,\Pr(\text{employed}_{ij}) = \beta_0 + \beta_1 \log_2(1 + W_j)
++ \gamma' X_j + f(x_j, y_j),
+\]
+
+where \(W_j\) is mean water minutes, \(X_j\) holds urban status, the
+share of women with secondary education or more, and mean wealth
+quintile, and \(f(\cdot)\) is a thin-plate spline over the coordinates,
+i.e.~the first-order trend. \(e^{\beta_1}\) is the odds ratio for a
+doubling of water time.
 
 \subsection{Exploratory Data Analysis
 (EDA)}\label{exploratory-data-analysis-eda}
 
-Here we plot the base GIS objects we're analyzing: the location of each
-\textbf{capital city} (in purple) and each \textbf{population centroid}
-(in yellow).
+\protect\phantomsection\label{cell-fig-county-maps}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-county-maps-1.pdf}}
+
+}
+
+\caption{\label{fig-county-maps}Female employment (left) and round-trip
+time to water (right) by county.}
+
+\end{figure}%
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
 Notebook}}
 
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/load-eda-1.pdf}}
+\protect\phantomsection\label{cell-fig-scatter}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-scatter-1.pdf}}
+
+}
+
+\caption{\label{fig-scatter}Employment against water time, one point per
+DHS cluster.}
+
+\end{figure}%
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
 Notebook}}
 
-We then construct an \textbf{area-normalized} measure of
-capital-centroid distance \(\text{dist}^{\textsf{AN}}\), using the
-formula
+The county-level correlation between employment and water time is -0.53;
+across clusters it is -0.39.
 
-\[
-\text{dist}^{\textsf{AN}}_i = \text{dist}_i / \sqrt{\text{area}_i}.
-\]
+\begin{longtable}[]{@{}lrr@{}}
 
-A plot of this measure by country looks as follows:
+\caption{\label{tbl-moran}Global Moran's I (permutation test).}
 
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/plot-area-1.pdf}}
+\tabularnewline
+
+\toprule\noalign{}
+Measure & Moran's I & p-value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Employment, counties (queen) & 0.480 & 0.005 \\
+Water time, counties (queen) & 0.379 & 0.005 \\
+Employment vs neighbours' water time (bivariate) & -0.361 & 0.005 \\
+Employment, clusters (8 nearest neighbours) & 0.535 & 0.005 \\
+
+\end{longtable}
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+\protect\phantomsection\label{cell-fig-lisa}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-lisa-1.pdf}}
+
+}
+
+\caption{\label{fig-lisa}Local Moran's I clusters of female employment
+(p \textless{} 0.05).}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+\protect\phantomsection\label{cell-fig-intensity}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-intensity-1.pdf}}
+
+}
+
+\caption{\label{fig-intensity}Kernel intensity of all clusters (left)
+and share of clusters with high employment (right), σ = 25 km.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
 Notebook}}
 
 \subsection{Hypothesis Testing
 (Regression)}\label{hypothesis-testing-regression}
 
-{\def\LTcaptype{none} % do not increment counter
+\subsubsection{Is employment spatially
+clustered?}\label{is-employment-spatially-clustered}
+
+\protect\phantomsection\label{cell-fig-markcorr}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-markcorr-1.pdf}}
+
+}
+
+\caption{\label{fig-markcorr}Cumulative mark correlation of cluster
+employment rates: the average product of employment rates for cluster
+pairs within r km, relative to the overall mean squared. Values above 1
+mean nearby clusters have more similar employment than random pairs.
+Grey: global envelope from random labelling.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+\subsubsection{Water access and employment: point-pattern
+tests}\label{water-access-and-employment-point-pattern-tests}
+
+\protect\phantomsection\label{cell-fig-test1}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-test1-1.pdf}}
+
+}
+
+\caption{\label{fig-test1}Test 1: share of high-employment clusters by
+smoothed water time. Left: labels shuffled across Kenya. Right: labels
+shuffled within county × urban strata. Grey: global envelopes.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+\protect\phantomsection\label{cell-fig-test2}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-test2-1.pdf}}
+
+}
+
+\caption{\label{fig-test2}Test 2: extra share of poor-water neighbours
+around low-employment clusters, D(r). Left: labels shuffled across
+Kenya. Right: within county × urban.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1126}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0315}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0405}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0225}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0766}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0405}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0811}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0631}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0360}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0586}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.0541}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1396}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1216}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 26\tabcolsep) * \real{0.1216}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5062}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2716}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1235}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0988}}@{}}
+
+\caption{\label{tbl-tests}Monte Carlo tests. Test 1 statistic: slope of
+the share curve on water time (H1: negative). Test 2: mean D(r), 10--150
+km (H1: positive). Mark correlation: mean k\_mm(r), 10--150 km (H1:
+above 1).}
+
+\tabularnewline
+
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-geounit
+Test
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-iso\_a3
+Null
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-OBJECTID
+Statistic
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-ID\_0
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NAME\_ENGLI
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-OUT\_FLAG
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-NAME
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-dist
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-area
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-scaled\_dist
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-total\_score
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-geometry
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-centroid
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-capital
+p-value
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Tanzania & TZA & 227 & 227 & Tanzania & 0 & Dar es Salaam & 324758.1
-{[}m{]} & 885800 & 345.0580 {[}m{]} & 0.007 & MULTIPOLYGON (((33.90371
--0\ldots{} & POINT (36.5813 -5.612844) & POINT (39.2664 -6.798067) \\
-Canada & CAN & 42 & 42 & Canada & 0 & Ottawa & 1410811.7 {[}m{]} &
-8788700 & 475.8902 {[}m{]} & 0.001 & MULTIPOLYGON (((-122.84 49,\ldots{}
-& POINT (-92.673 51.33108) & POINT (-75.70196 45.41864) \\
-United States of America & USA & 244 & 244 & United States & 0 &
-Washington, D.C. & 1227411.4 {[}m{]} & 9147420 & 405.8269 {[}m{]} &
-0.022 & MULTIPOLYGON (((-122.84 49,\ldots{} & POINT (-91.24719 39.43566)
-& POINT (-77.01136 38.9015) \\
-Kazakhstan & KAZ & 117 & 117 & Kazakhstan & 0 & Nur-Sultan & 227074.6
-{[}m{]} & 2699700 & 138.2009 {[}m{]} & 0.010 & MULTIPOLYGON (((87.35997
-49\ldots{} & POINT (69.7252 49.45229) & POINT (71.42777 51.18113) \\
-Uzbekistan & UZB & 246 & 246 & Uzbekistan & 0 & Tashkent & 168011.1
-{[}m{]} & 440653 & 253.0985 {[}m{]} & 0.005 & MULTIPOLYGON (((55.96819
-41\ldots{} & POINT (67.77264 40.30358) & POINT (69.26882 41.30383) \\
-Papua New Guinea & PNG & 175 & 175 & Papua New Guinea & 0 & Port Moresby
-& 289887.1 {[}m{]} & 452860 & 430.7714 {[}m{]} & 0.025 & MULTIPOLYGON
-(((141.0002 -2\ldots{} & POINT (146.2921 -7.014699) & POINT (147.1925
--9.464708) \\
+Employment clustering (mark correlation) & Random labelling & 1.310 &
+0.003 \\
+1: Intensity vs water & Random labelling & -0.009 & 0.003 \\
+1: Intensity vs water & Within county × urban & -0.009 & 0.003 \\
+2: Poor-water neighbours & Random labelling & 0.107 & 0.003 \\
+2: Poor-water neighbours & Within county × urban & 0.107 & 0.003 \\
+
 \end{longtable}
-}
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
 Notebook}}
 
-\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/unnamed-chunk-5-1.pdf}}
+\subsubsection{Regression: does the water effect survive the first-order
+trend?}\label{regression-does-the-water-effect-survive-the-first-order-trend}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3333}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1310}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1190}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0952}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2262}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0952}}@{}}
+
+\caption{\label{tbl-gam}Odds ratio of employment for a doubling of
+round-trip water time (cluster-level quasi-binomial GAM). Residual
+Moran's I uses 8 nearest neighbours.}
+
+\tabularnewline
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Odds ratio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+95\% CI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+p-value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Residual Moran's I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Moran p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+(1) Water + urban & 0.850 & 0.83--0.87 & 0.000 & 0.513 & 0.005 \\
+(2) + education, wealth & 0.994 & 0.97--1.02 & 0.660 & 0.366 & 0.005 \\
+(3) + spatial trend s(x, y) & 1.011 & 0.98--1.04 & 0.416 & 0.024 &
+0.030 \\
+(4) Paid cash work, as (3) & 1.017 & 0.99--1.05 & 0.233 & 0.051 &
+0.005 \\
+
+\end{longtable}
 
 \textsubscript{Source:
-\href{https://jpowerj.github.io/gis-manuscript-template/index.qmd.html}{Article
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+\protect\phantomsection\label{cell-fig-trend}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-trend-1.pdf}}
+
+}
+
+\caption{\label{fig-trend}Estimated first-order trend surface s(x, y)
+from model (3), on the log-odds scale.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
 Notebook}}
 
 \subsection{Discussion}\label{discussion}
 
+{[}Interpret. Limitations: cross-sectional, reverse causality
+(households with working women may afford piped water), GPS
+displacement, MAUP (county vs cluster results), the employment measure
+includes unpaid farm work, and the women-weighted household sample.{]}
+
+\protect\phantomsection\label{cell-fig-wpdx}
+\begin{figure}[H]
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{index_files/figure-pdf/fig-wpdx-1.pdf}}
+
+}
+
+\caption{\label{fig-wpdx}WPdx functional water points. Coverage reflects
+where organisations report, not where water exists.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://arishkanayak.github.io/ppol6805-final/index.qmd.html}{Article
+Notebook}}
+
+16 of 47 counties have fewer than 10 WPdx points, so WPdx cannot serve
+as a national measure of water infrastructure.
+
 \subsection{Conclusion}\label{conclusion}
-
-Our evidence indicates that the spatial dynamics of \textbf{conflict}
-differ from the spatial dynamics of \textbf{misgovernance}. Whereas
-
-\protect\phantomsection\label{refs}
-\begin{CSLReferences}{1}{0}
-\bibitem[\citeproctext]{ref-berger_myanmars_2021}
-Berger, Miriam. 2021.
-{``\href{https://www.washingtonpost.com/world/2021/02/06/myanmars-military-built-new-capital-haven-power-other-countries-have-tried-that-too/}{Myanmar's
-Military Built a New Capital as a Haven for Power. {Other} Countries
-Have Tried That, Too.}''} \emph{Washington Post}, February 6, 2021.
-
-\bibitem[\citeproctext]{ref-campante_capital_2019}
-Campante, Filipe R., Quoc-Anh Do, and Bernardo Guimaraes. 2019.
-{``\href{https://doi.org/10.1257/app.20170111}{Capital {Cities},
-{Conflict}, and {Misgovernance}}.''} \emph{American Economic Journal:
-Applied Economics} 11 (3): 298--337.
-
-\bibitem[\citeproctext]{ref-hall_population_2019}
-Hall, Ola, Maria Francisca Archila Bustos, Niklas Boke Olén, and Thomas
-Niedomysl. 2019.
-{``\href{https://doi.org/10.1038/s41597-019-0250-z}{Population Centroids
-of the World Administrative Units from Nighttime Lights 1992-2013}.''}
-\emph{Scientific Data} 6 (1): 235.
-
-\bibitem[\citeproctext]{ref-sackur_equatorial_2012}
-Sackur, Stephen. 2012.
-{``\href{https://www.bbc.com/news/magazine-20731448}{Equatorial
-{Guinea}: {Obiang}'s Future Capital, {Oyala}}.''} \emph{BBC News:
-Magazine}, December 14, 2012.
-
-\end{CSLReferences}
 
 
 
