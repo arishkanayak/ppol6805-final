@@ -37,7 +37,7 @@ library(knitr)
 library(geodata)
 
 set.seed(6750)
-nsim     <- 199          # use 199 while drafting
+nsim     <- 199          # Monte Carlo simulations
 data_dir <- "clean"
 
 clusters     <- st_read(file.path(data_dir, "clusters.gpkg"),     quiet = TRUE)
@@ -47,7 +47,7 @@ water_points <- st_read(file.path(data_dir, "water_points.gpkg"), quiet = TRUE)
 women        <- read_rds(file.path(data_dir, "women.rds"))
 
 # Runs slow code once, saves the result, and reads it back on later renders.
-# Delete clean/*_999.rds (or *_199.rds) to force a re-run.
+# Delete clean/*_199.rds to force a re-run.
 cached <- function(name, expr) {
   path <- file.path(data_dir, paste0(name, "_", nsim, ".rds"))
   if (file.exists(path)) return(read_rds(path))
@@ -56,77 +56,65 @@ cached <- function(name, expr) {
   out
 }
 
-
-# Progress log: for simulations
+# Progress log for simulations
 prog <- new.env(); prog$n <- 0; prog$label <- ""
 progress_file <- file.path(data_dir, "progress.log")
 tick <- function(label) {
   if (label != prog$label) { prog$n <- 0; prog$label <- label }
   prog$n <- prog$n + 1
-  cat(format(Sys.time(), "%H:%M:%S"), label, prog$n, "of", nsim, "\n",
+  cat(format(Sys.time(), "%H:%M:%S"), label, prog$n, "of", 2 * nsim, "\n",
       file = progress_file, append = TRUE)
 }
 rlabel_tick        <- function(X, label)         { tick(label); rlabel(X) }
 rlabel_within_tick <- function(X, strata, label) { tick(label); rlabel_within(X, strata) }
 ```
 
-## Abstract
-For women, the social costs of water scarcity, apart from their effects on public health, are also measured in time. In many communities, when water is not readily available, the task of fetching water falls disproportionately on women and girls. This time has high opportunity costs in the form of time spent on schooling, paid work or other productive activities. 
-
-In 2022, Kenya’s Demographic Health Survey showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on premises. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the house, compared with the 6.6 minutes for men. In rural areas, this rises to 34.1 minutes for women. Taken together, these figures are indicative of the unequal distribution of the time burden from domestic work and how access to basic infrastructure can change the patterns of women’s productivity. 
-
-Building on this evidence, the core aim of this project is to investigate the relationship between the geographical distribution of water sources and women’s paid employment. The idea is to understand whether disparities in access to basic infrastructure coincide with disparities in women’s economic participation. Using georeferenced Kenya Demographic and Health Survey data, Water Point Data Exchange records, and population data, I map the distribution of female employment and water infrastructure across Kenya. The research question and hypothesis of interest are as follows: 
-
-**Hypothesis.** (1) Female employment is spatially clustered across Kenya
-(a second-order property). (2) DHS clusters with long water-collection times
-sit in areas of low female employment, *beyond* what the broad north–south
-gradient (a first-order trend) would produce.
-
 ## Introduction
 
+For women, the social costs of water scarcity, apart from their effects on public health, are also measured in time. In many communities, when water is not readily available, the task of fetching water falls disproportionately on women and girls. This time has high opportunity costs in the form of time spent on schooling, paid work or other productive activities.
+
+In 2022, the Kenya Demographic and Health Survey (KDHS) showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on the premises [@knbs_kenya_2023]. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the household, compared with 6.6 minutes for men; in rural areas, this rises to 34.1 minutes for women [CITE?]. Taken together, these figures point to an unequal distribution of the time burden from domestic work, and suggest that access to basic infrastructure could shape where, and how much, women are able to work.
+
+Building on this evidence, this project asks whether the geography of water access in Kenya lines up with the geography of women's employment, and whether that overlap survives once broader regional and socioeconomic patterns are accounted for. Using geo-referenced data for 1,667 survey clusters from the 2022 KDHS, I map female employment and water-collection time, test whether employment is spatially clustered and whether clusters with long water trips sit among low-employment neighbours, fit spatial regressions that separate water from education, wealth and the broad north–south trend, and examine Kenya's international borderlands. The hypotheses are:
+
+- **H1.** Female employment is spatially clustered across Kenya (a second-order property).
+- **H2.** DHS clusters with long water-collection times sit in areas of low female employment, *beyond* what the broad north–south gradient (a first-order trend) would produce.
+
+I find strong support for H1. For H2, long water trips and low female employment do coincide, but almost entirely *between* places: across counties, between urban and rural areas, and along the north–south gradient. Once education, wealth and that gradient are accounted for, water-collection time has no independent association with women's employment.
 
 ## Literature Review
+
 ### The Time-Labor Trade-Off
 
-Household time-allocation theory is useful in udnerstanding how water infrstructure can affect female labor force participation (FLFP). The core idea behind this theory is to recognize the implications of stereotype on  the perceived nature of female labor. The theory treats unpaid domestic chores and paid market work as competing demands on a fixed daily time budget. For instance, in regions where cultural norms assign primary responsibility for household management to women and girls, there is a direct trade-off between water-fetching and income-generating activities. Empirical evidence from rural Pakistan demonstrates that greater round-trip distance to a water source significantly increases women's collection hours while reducing the time they allocate to market-oriented work [@ilahi_public_2000]. What this implies then is that household-level investments in in-house water connections can potentially reduce women's total daily workload, freeing time for rest and childcare.
+Household time-allocation theory is useful for understanding how water infrastructure can affect female labor force participation (FLFP). The theory treats unpaid domestic chores and paid market work as competing demands on a fixed daily time budget. In regions where cultural norms assign primary responsibility for household management to women and girls, there is therefore a direct trade-off between water-fetching and income-generating activities. Empirical evidence from rural Pakistan demonstrates that greater round-trip distance to a water source significantly increases women's collection hours while reducing the time they allocate to market-oriented work [@ilahi_public_2000]. This implies that household-level investments in in-house water connections can potentially reduce women's total daily workload, freeing time for paid work, rest and childcare.
 
-There is also contrasting evidence which cautions us against assuming that shorter distances to water would automatically translate into higher rates of paid female employment. In a multi-country comparative study, @koolwal_access_2013 show that when water collection time declines, women do not consistently enter formal off-farm labor markets. Instead, their reclaimed hours are frequently absorbed by
-unpaid family farm work, domestic responsibilities, or investments in
-children's schooling. 
+Other evidence cautions against assuming that shorter distances to water automatically translate into higher rates of paid female employment. In a multi-country comparative study, @koolwal_access_2013 show that when water collection time declines, women do not consistently enter formal off-farm labor markets. Instead, their reclaimed hours are frequently absorbed by unpaid family farm work, domestic responsibilities, or investments in children's schooling.
 
-Seasonal environmental variability further complicates this relationship. A study in semiarid Maharashtra, India, illustrates that piped tap connections temporarily lower collection burdens to 15–20 minutes daily during wet winter months, allowing women to engage in livestock rearing and wage labor. However, groundwater depletion in the summer forces taps to run dry, reversing any positive effects and women were observed having to walk 3–4 km daily. About 2 to 4 hours of fetching water crowds out paid work [@yadav_gender_2026]. 
+Seasonal environmental variability further complicates this relationship. A study in semiarid Maharashtra, India, shows that piped tap connections lower collection burdens to 15–20 minutes daily during the wet winter months, allowing women to engage in livestock rearing and wage labor. In summer, however, groundwater depletion leaves taps dry, reversing these gains: women walk 3–4 km daily, and 2 to 4 hours of fetching water crowds out paid work [@yadav_gender_2026].
 
-Broader research on labor markets have established that FLFP is heavily mediated by
-local non-farm job availability, educational attainment, fertility, childcare
-constraints, and persistent gender wage gaps [@kumari_economic_2018]. This necessitates the inclusion of socioeconomic and market-access controls in spatial labor models.
+Broader research on labor markets has established that FLFP is heavily mediated by local non-farm job availability, educational attainment, fertility, childcare constraints, and persistent gender wage gaps [@kumari_economic_2018]. This necessitates the inclusion of socioeconomic and market-access controls in spatial labor models.
 
 ### Defining 'Access' Spatially
-A major limitation in the above mentioned studies is the lack of clarity in the definition and operationalization of 'access' in the context of water infrastucture. Econometric analyses tends to rely on binary survey indicators, such as whether a household reports having a piped connection, or cluster-averaged, self-reported travel distances to mitigate individual reporting bias. While useful at macro scales, non-spatial indicators mask fine-grained geographic barriers and physical exertion. To establish standardized spatial benchmarks, public health and geospatial researchers frequently translate walking speed into a 30-minute round-trip service threshold, finding that continuous GIS distance metrics correlate strongly with empirical travel burdens ($r = 0.81$) when queuing time is accounted for [@nygren_relationship_2016].
 
-Nevertheless, simple Euclidean distance buffers often misrepresent mobility because they assume pedestrians can traverse easily, no accounting for steep slopes, dense vegetation, or hydrological barriers that are common to rural spaces in developing countries [@lungo_geospatial_2025]. 
+A major limitation in the studies above is the lack of clarity in how 'access' to water infrastructure is defined and operationalized. Econometric analyses tend to rely on binary survey indicators, such as whether a household reports having a piped connection, or on cluster-averaged, self-reported travel distances to mitigate individual reporting bias. While useful at macro scales, non-spatial indicators mask fine-grained geographic barriers and physical exertion. To establish standardized spatial benchmarks, public health and geospatial researchers frequently translate walking speed into a 30-minute round-trip service threshold, finding that continuous GIS distance metrics correlate strongly with empirical travel burdens ($r = 0.81$) when queuing time is accounted for [@nygren_relationship_2016].
+
+Nevertheless, simple Euclidean distance buffers often misrepresent mobility because they assume pedestrians can travel in a straight line, without accounting for steep slopes, dense vegetation, or hydrological barriers common in rural areas of developing countries [@lungo_geospatial_2025].
 
 Recent geospatial accessibility frameworks address this by combining Digital Elevation Models (DEMs), land-use/land-cover friction surfaces, and road or footpath networks into multi-criteria cost-distance models [@lungo_geospatial_2025]. More advanced terrain modeling applies anisotropic walking algorithms, such as the Naismith–Langmuir rule implemented via `r.walk`, which penalize uphill travel on slopes exceeding $5^\circ$ differently than downhill movement [@yang_gis_2014]. In the context of water collection, where women carry heavy loads back to the household, terrain-adjusted cost-distance provides a substantially more accurate proxy for physical time poverty than Euclidean proximity.
 
 ### Spatial Scale, Data Integration, and Research Gap
+
 Integrating spatial water infrastructure data with socioeconomic labor surveys requires careful attention to scale and spatial dependence. Aggregating household microdata to coarse administrative boundaries can obscure localized pockets of water scarcity, whereas linking point-level water sources to demographic survey clusters requires accounting for spatial autocorrelation, as regional female employment rates cluster geographically alongside local market proximity and cultural norms [@anselin_local_1995].
 
-Existing literature establishes either the economic time-use trade-offs of water collection [@ilahi_public_2000; @koolwal_access_2013] or the technical utility of GIS accessibility modeling [@lungo_geospatial_2025; @yang_gis_2014], but few studies test the water–employment relationship as an explicitly spatial process. 
+Existing literature establishes either the economic time-use trade-offs of water collection [@ilahi_public_2000; @koolwal_access_2013] or the technical utility of GIS accessibility modeling [@lungo_geospatial_2025; @yang_gis_2014], but few studies test the water–employment relationship as an explicitly spatial process.
 
-The core aim of this project is to addresses this gap. Using geo-referenced DHS cluster data from Kenya, I study the spatial clustering of female employment and  its relationship with employment. I combines point-pattern methods [@baddeley_spatial_2015] with spatial regression [@wood_generalized_2017]. 
-
-Measuring access with self-reported travel time rather than terrain-adjusted cost-distance is a limitation, and the cost-distance methods reviewed above are a natural extension.
-
+This project addresses that gap. Using geo-referenced DHS cluster data from Kenya, I study the spatial clustering of female employment and its relationship with access to water, combining point-pattern methods [@baddeley_spatial_2015] with spatial regression [@wood_generalized_2017]. Measuring access with self-reported travel time rather than terrain-adjusted cost-distance is a limitation, and the cost-distance methods reviewed above are a natural extension.
 
 ## Methodology
 
 ### Data
 
-[Kenya DHS 2022 via IPUMS DHS: women 15–49; employment = currently working
-(CURRWORK); paid work = cash or cash + in kind in past year. Water = household
-round-trip minutes to the main drinking-water source (on premises = 0).
-Clusters carry displaced GPS (up to 2 km urban, 5 km rural, 1% up to 10 km),
-so no analysis uses distances under 10 km. County boundaries from GADM;
-water points from WPdx.]
+The main data source is the 2022 Kenya Demographic and Health Survey (KDHS), accessed through IPUMS DHS [@knbs_kenya_2023; @boyle_ipums_dhs]. The sample is women aged 15–49. A woman is coded as employed if she reports currently working; as a robustness outcome, *paid work* means she was paid in cash, or in cash and kind, in the past year. Water access is the household's reported round-trip time to its main drinking-water source, with water on the premises coded as zero minutes. Both measures are averaged to the survey cluster (the DHS sampling unit, roughly a village or urban neighbourhood) and to Kenya's 47 counties. To protect respondents' confidentiality, DHS randomly displaces cluster coordinates: up to 2 km in urban areas and 5 km in rural areas, with 1% of rural clusters moved up to 10 km [@burgert_geographic_2013]. No analysis here relies on distances below 10 km. County boundaries and the outlines of Kenya's neighbouring countries come from GADM version 4.1, and water-point locations from the Water Point Data Exchange (WPdx), which I use only as a data check (see Discussion). All distances are computed in the Arc 1960 / UTM zone 37S projection.
 
 ```{r}
 #| label: build-ppp
@@ -153,51 +141,30 @@ X_cont <- ppp(pts$x, pts$y, window = win, marks = pts$emp_rate)
 strata <- interaction(pts$county_code, pts$urban, drop = TRUE)
 ```
 
-The analysis uses `r nrow(pts)` DHS clusters. A cluster is "high employment"
-if its rate is at or above the median (`r scales::percent(emp_cut, 1)`), and
-has "poor water access" if its mean round trip exceeds 30 minutes (the SDG
-basic-service threshold).
+The analysis uses `r nrow(pts)` DHS clusters. A cluster is "high employment" if its rate is at or above the median (`r scales::percent(emp_cut, 1)`), and has "poor water access" if its mean round trip exceeds 30 minutes (the SDG basic-service threshold).
 
 ### Methods
 
-**Second-order (clustering of employment).** Global and local Moran's I
-across counties, Moran's I across clusters (8 nearest neighbours), and a
-cumulative mark correlation function: for each distance $r$, the mean of
-$m_i m_j$ over all cluster pairs within $r$ km, divided by $\bar m^2$, where
-$m_i$ is cluster $i$'s employment rate. Values above 1 mean nearby clusters
-have more similar employment than random pairs.
+**Second-order (clustering of employment).** Global and local Moran's I across counties, Moran's I across clusters (8 nearest neighbours), and a cumulative mark correlation function: for each distance $r$, the mean of $m_i m_j$ over all cluster pairs within $r$ km, divided by $\bar m^2$, where $m_i$ is cluster $i$'s employment rate. Values above 1 mean nearby clusters have more similar employment than random pairs.
 
-**Water and employment.** Test 1 compares the share of high-employment
-clusters along the smoothed water-time surface, using kernel intensity
-ratios $\hat\rho_{high}(z)/\hat\rho_{all}(z)$. Test 2 uses
+**Water and employment.** Test 1 compares the share of high-employment clusters along the smoothed water-time surface, using kernel intensity ratios $\hat\rho_{high}(z)/\hat\rho_{all}(z)$. Test 2 uses
 
 $$
 D(r) = \frac{1}{n_L}\sum_{i \in L} p_i(r) \;-\; \frac{1}{n_H}\sum_{i \in H} p_i(r),
 $$
 
-where $p_i(r)$ is the share of cluster $i$'s neighbours within $r$ km that
-have poor water access.
+where $p_i(r)$ is the share of cluster $i$'s neighbours within $r$ km that have poor water access.
 
-**Null hypotheses.** Cluster locations are fixed by the survey design, so
-both tests use *random labelling*: employment labels are permuted
-`r nsim` times. Permuting across all of Kenya destroys the north–south
-gradient, so we also use *stratified* random labelling, which permutes only
-within county × urban strata. An association that survives the stratified
-null is not explained by between-county or urban–rural differences.
-Envelopes are global (simultaneous) envelopes, and each test is summarised by
-one Monte Carlo p-value.
+**Null hypotheses.** Cluster locations are fixed by the survey design, so both tests use *random labelling*: employment labels are permuted `r nsim` times. Permuting across all of Kenya destroys the north–south gradient, so I also use *stratified* random labelling, which permutes only within county × urban strata. An association that survives the stratified null is not explained by between-county or urban–rural differences. Envelopes are global (simultaneous) envelopes, built from `r nsim` simulations plus a further `r nsim` to estimate the null mean, and each test is summarised by one Monte Carlo p-value.
 
-**Regression.** A binomial GAM at the cluster level:
+**Regression.** A quasi-binomial GAM at the cluster level (allowing for overdispersion):
 
 $$
 \text{logit}\,\Pr(\text{employed}_{ij}) = \beta_0 + \beta_1 \log_2(1 + W_j)
 + \gamma' X_j + f(x_j, y_j),
 $$
 
-where $W_j$ is mean water minutes, $X_j$ holds urban status, the share of
-women with secondary education or more, and mean wealth quintile, and
-$f(\cdot)$ is a thin-plate spline over the coordinates, i.e. the first-order
-trend. $e^{\beta_1}$ is the odds ratio for a doubling of water time.
+where $W_j$ is mean water minutes, $X_j$ holds urban status, the share of women with secondary education or more, and mean wealth quintile, and $f(\cdot)$ is a thin-plate spline over the coordinates, i.e. the first-order trend. $e^{\beta_1}$ is the odds ratio for a doubling of water time.
 
 ## Exploratory Data Analysis (EDA)
 
@@ -217,6 +184,8 @@ map_water <- ggplot(counties) +
 map_emp + map_water
 ```
 
+@fig-county-maps shows the two variables side by side. Female employment is lowest in the arid north and north-east, where round trips to water are also longest, while counties further south and west generally combine higher employment with shorter trips.
+
 ```{r}
 #| label: fig-scatter
 #| fig-cap: "Employment against water time, one point per DHS cluster."
@@ -232,9 +201,7 @@ pts %>%
   theme_minimal()
 ```
 
-The county-level correlation between employment and water time is
-`r round(cor(counties$emp_rate, counties$mean_water_min), 2)`; across clusters
-it is `r round(cor(pts$emp_rate, pts$mean_water_min), 2)`.
+@fig-scatter shows the same relationship at the cluster level, separately for urban and rural clusters. Employment falls as water-collection time rises. The correlation is `r round(cor(counties$emp_rate, counties$mean_water_min), 2)` across counties and `r round(cor(pts$emp_rate, pts$mean_water_min), 2)` across clusters. These raw correlations are the starting point; the rest of the analysis asks how much of them reflects water itself rather than the places where long trips are common.
 
 ```{r}
 #| label: tbl-moran
@@ -264,6 +231,8 @@ tibble(
 ) %>% kable(digits = 3)
 ```
 
+@tbl-moran confirms that both variables are spatially clustered. Counties with high employment neighbour other high-employment counties ($I = 0.48$, $p = 0.005$), and the pattern is even stronger across DHS clusters ($I = 0.54$). Water time is also clustered ($I = 0.38$). The negative bivariate statistic ($I = -0.36$) means counties with high employment tend to be surrounded by counties with *short* water trips.
+
 ```{r}
 #| label: fig-lisa
 #| fig-cap: "Local Moran's I clusters of female employment (p < 0.05)."
@@ -285,6 +254,8 @@ ggplot(counties) +
   theme_void()
 ```
 
+@fig-lisa shows where this clustering is statistically significant. The Low–Low cluster, low-employment counties surrounded by other low-employment counties, covers the north and north-east, including Marsabit, Mandera, Wajir and Garissa. Several of these counties lie on Kenya's international borders, which motivates the borderland analysis below.
+
 ```{r}
 #| label: fig-intensity
 #| fig-cap: "Kernel intensity of all clusters (left) and share of clusters with high employment (right), σ = 25 km."
@@ -294,6 +265,8 @@ par(mfrow = c(1, 2), mar = c(1, 1, 2, 2))
 plot(density(unmark(X_emp), sigma = 25), main = "All clusters")
 plot(relrisk(X_emp, sigma = 25, casecontrol = FALSE)$high, main = "Share high-employment")
 ```
+
+The left panel of @fig-intensity shows that DHS clusters are concentrated where people live, in the more densely populated south and west, with sparse coverage in the north. Because the survey design, not women's employment, decides where clusters are, every test below holds cluster locations fixed and only reshuffles their employment labels. The right panel shows the share of clusters with high employment, which is lowest across the north and north-east.
 
 ## Hypothesis Testing (Regression)
 
@@ -323,6 +296,9 @@ env_mark <- cached("env_mark_fast", envelope(
 plot(env_mark, legend = FALSE, main = "",
      xlab = "Distance r (km)", ylab = "Cumulative mark correlation")
 ```
+
+@fig-markcorr gives the point-level test of H1. Averaged over 10–150 km, nearby pairs of clusters have employment-rate products about 31% higher than random pairs would (1.31, against a null range of 0.98–1.03, $p = 0.003$; @tbl-tests). **H1 is supported**: female employment in Kenya is spatially clustered at both the county and the cluster scale.
+
 ### Water access and employment: point-pattern tests
 
 ```{r}
@@ -393,13 +369,13 @@ mc_test <- function(env, stat, alternative = c("greater", "less")) {
   T_obs <- stat(arg, env$obs)
   T_sim <- apply(as.matrix(sims[, -1]), 2, function(y) stat(arg, y))
   n_ext <- if (alternative == "greater") sum(T_sim >= T_obs) else sum(T_sim <= T_obs)
-    tibble(Statistic = T_obs,
+  tibble(Statistic = T_obs,
          `Null 2.5%`  = quantile(T_sim, 0.025, na.rm = TRUE),
          `Null 97.5%` = quantile(T_sim, 0.975, na.rm = TRUE),
          `p-value` = (n_ext + 1) / (length(T_sim) + 1))
 }
 slope_stat <- function(z, y) coef(lm(y ~ z))[[2]]          # Test 1: slope of share on water time
-mean_stat  <- function(r, y) mean(y, na.rm = TRUE)         # Test 2 / markcorr: average over r
+mean_stat  <- function(r, y) mean(y, na.rm = TRUE)         # Test 2: average over r
 ```
 
 ```{r}
@@ -414,6 +390,8 @@ plot(env_t1_strat, legend = FALSE, main = "Stratified (county × urban)",
      xlab = "Smoothed round trip to water (min)", ylab = "Share high-employment")
 ```
 
+Test 1 (@fig-test1) asks whether high-employment clusters become rarer where water trips are longer. They do: each additional minute of smoothed round-trip time is associated with a 0.9 percentage-point lower share of high-employment clusters (slope $-0.009$, $p = 0.003$). The two panels show where this comes from. When labels are shuffled across all of Kenya, the null slope is near zero. When they are shuffled only within county × urban strata, the null slope is already $-0.008$ to $-0.006$, because those strata carry most of the pattern. The observed slope is only slightly steeper than the stratified null.
+
 ```{r}
 #| label: fig-test2
 #| fig-cap: "Test 2: extra share of poor-water neighbours around low-employment clusters, D(r). Left: labels shuffled across Kenya. Right: within county × urban."
@@ -426,9 +404,11 @@ plot(env_t2_strat, legend = FALSE, main = "Stratified (county × urban)",
      xlab = "Radius r (km)", ylab = "D(r)")
 ```
 
+Test 2 (@fig-test2) looks at neighbours rather than smoothed surfaces. Low-employment clusters have, on average, 10.7 percentage points more poor-water-access neighbours (over 30 minutes) within 10–150 km than high-employment clusters do ($p = 0.003$ under both nulls). But under stratified labelling we would already expect a gap of 9.5–10.3 points, simply from which county and urban/rural type each cluster belongs to. Less than one percentage point of the gap is local, meaning it occurs *within* the same county and settlement type.
+
 ```{r}
 #| label: tbl-tests
-#| tbl-cap: "Monte Carlo tests. Test 1 statistic: slope of the share curve on water time (H1: negative). Test 2: mean D(r), 10–150 km (H1: positive). Mark correlation: mean k_mm(r), 10–150 km (H1: above 1)."
+#| tbl-cap: "Monte Carlo tests. Mark correlation: mean over 10–150 km (alternative: above 1). Test 1: slope of the share curve on water time (alternative: negative). Test 2: mean D(r) over 10–150 km (alternative: positive). Null ranges are the 2.5th–97.5th percentiles of the simulated statistic; p = 0.003 is the smallest attainable value."
 mark_stat <- function(r, y) mean(y[r >= 10 & r <= 150], na.rm = TRUE)
 bind_rows(
   mc_test(env_mark,     mark_stat,  "greater") %>% mutate(Test = "Employment clustering (mark correlation)", Null = "Random labelling"),
@@ -438,6 +418,8 @@ bind_rows(
   mc_test(env_t2_strat, mean_stat,  "greater") %>% mutate(Test = "2: Poor-water neighbours",     Null = "Within county × urban")
 ) %>% select(Test, Null, Statistic, `Null 2.5%`, `Null 97.5%`, `p-value`) %>% kable(digits = 3)
 ```
+
+Taken together (@tbl-tests), the point-pattern tests show that long water trips and low female employment do co-locate, and the association is statistically detectable even within county × urban strata. Its size, however, is almost entirely explained by differences *between* places rather than within them. The regressions below ask what those differences are.
 
 ### Regression: does the water effect survive the first-order trend?
 
@@ -451,7 +433,7 @@ emp_counts <- women_num %>%
   filter(!is.na(working_now)) %>%
   group_by(dhsid = DHSID) %>%
   summarise(n_valid = n(), n_work = sum(working_now),
-            share_secondary = mean(EDUCLVL %in% 2:3),   # check codes: count(women, EDUCLVL)
+            share_secondary = mean(EDUCLVL %in% 2:3),   # 2 = secondary, 3 = higher
             mean_wealth     = mean(WEALTHQ[WEALTHQ %in% 1:5]),
             .groups = "drop")
 
@@ -509,6 +491,10 @@ bind_rows(
 ) %>% kable(digits = 3)
 ```
 
+@tbl-gam traces the water effect as controls are added. With only urban status controlled (model 1), doubling round-trip water time is associated with 15% lower odds of a woman working (OR = 0.85, 95% CI 0.83–0.87). Adding the cluster's education level and household wealth (model 2) removes the effect entirely (OR = 0.99, $p = 0.66$). Adding the spatial trend $s(x, y)$ (model 3) leaves it at zero (OR = 1.01, $p = 0.42$), and so does restricting the outcome to paid cash work (model 4: OR = 1.02, $p = 0.23$).
+
+The residual Moran's I column shows the spatial trend is needed. Without it, residuals remain strongly clustered ($I = 0.51$ in model 1, $0.37$ in model 2); with it, residual clustering falls to $I = 0.02$, so the model now accounts for almost all of the spatial structure. **H2 is not supported as stated.** Long water trips and low female employment coincide, but not beyond what socioeconomic status and the broad geographic gradient explain.
+
 ```{r}
 #| label: fig-trend
 #| fig-cap: "Estimated first-order trend surface s(x, y) from model (3), on the log-odds scale."
@@ -517,14 +503,11 @@ plot(m3, select = 1, scheme = 2, too.far = 0.05, asp = 1,
 plot(st_geometry(kenya_km / 1000), add = TRUE)
 ```
 
+@fig-trend shows this gradient: the regional pattern in the log-odds of employment that remains after water time, urban status, education and wealth are accounted for. This surface is the first-order trend that H2 asks us to look beyond.
+
 ### Borderlands: does proximity to an international border matter?
 
-Kenya's land borders run through very different regions: the arid,
-pastoralist north and north-east (Somalia, Ethiopia, South Sudan), the
-agricultural west (Uganda) and the south (Tanzania). We identify border
-counties as those sharing more than 5 km of boundary with a neighbouring
-country, compute each cluster's distance to the nearest land border, and
-define a cluster as being in a borderland if it lies within 50 km of it.
+Kenya's land borders run through very different regions: the arid, pastoralist north and north-east (Somalia, Ethiopia, South Sudan), the agricultural west (Uganda) and the south (Tanzania). I identify border counties as those sharing more than 5 km of boundary with a neighbouring country, compute each cluster's distance to the nearest land border, and define a cluster as being in a borderland if it lies within 50 km of it.
 
 ```{r}
 #| label: border-setup
@@ -648,18 +631,21 @@ summary(m_zone)$p.table %>% as.data.frame() %>%
   kable(digits = 3)
 ```
 
-Allowing the water effect to differ near borders (model 3 plus a
-water × borderland interaction), the interaction odds ratio is
-`r round(exp(int[1]), 2)` (p = `r round(int[4], 3)`): values below 1 mean
-long water trips are more strongly associated with low employment in
-borderlands than in the interior.
+@fig-border-map and @tbl-border-counties show that "border county" is not one category: Kenya's borders with Ethiopia and Somalia run through very different places from its borders with Uganda and Tanzania. @tbl-border-zones compares clusters near each border with the interior, and @tbl-border-lisa shows how the significant Low–Low counties are distributed between border and interior counties.
+
+The Ethiopian and Somali borderlands stand out, and their gaps are not explained by water, education or wealth. In @tbl-border-gam, women in clusters within 50 km of the Ethiopian border have 70% lower odds of working than women in interior clusters with the same water access, urban status, education and wealth (OR = 0.30, $p < 0.001$); near the Somali border, the gap is 80% (OR = 0.20, $p < 0.001$). Water access does not matter more in the borderlands either: allowing the water effect to differ within 50 km of a border (model 3 plus an interaction), the water × borderland interaction is null (OR = `r round(exp(int[1]), 2)`, $p$ = `r round(int[4], 2)`).
 
 ## Discussion
 
-[Interpret. Limitations: cross-sectional, reverse causality (households with
-working women may afford piped water), GPS displacement, MAUP (county vs
-cluster results), the employment measure includes unpaid farm work, and the
-women-weighted household sample.]
+The central finding is that water access and women's employment in Kenya share a geography but not, on this evidence, a direct link. Both are strongly clustered, and they overlap: the counties and clusters where women travel furthest for water are the ones where fewest women work. But the overlap is almost entirely between places. Within the same county and settlement type, the association nearly vanishes, and in regression models it disappears once education and wealth are included.
+
+This is consistent with @koolwal_access_2013, who find that reduced water-collection time does not reliably move women into market work. It also fits the broader literature that places education, household resources and local labour demand at the centre of female labour-force participation [@kumari_economic_2018]. One caution matters for interpretation: water access can itself shape household wealth, so wealth may partly *mediate* a water effect rather than confound it. Model 2 should therefore be read as "water adds nothing beyond wealth and education", not as proof that water is irrelevant to women's economic lives.
+
+The borderland results point to what the broad gradient captures. The Ethiopian and Somali borderlands have far lower female employment than socioeconomic status alone would predict. These are arid, largely pastoralist regions with long histories of insecurity and limited state presence. The DHS employment question may also fit pastoral livelihoods poorly. The data here cannot separate these explanations, but they suggest the north-eastern gap is regional and institutional rather than driven by water access.
+
+**Limitations.** The design is cross-sectional, so none of these associations is causal, and reverse causality is plausible: households with working women may be able to afford closer or piped water. Water access is self-reported travel time, which mixes distance, terrain and queuing, and is measured only for households with an interviewed woman, weighted by her survey weight. DHS coordinates are deliberately displaced. Results differ by scale (counties versus clusters), a reminder of the modifiable areal unit problem. "Currently working" includes unpaid family farm work, although the paid-work outcome gives the same result. The borderland analysis is limited by edge effects: Kenyan border counties have fewer neighbours in the spatial statistics, and nothing across the border is observed. The 50 km borderland cut-off is also a choice. Finally, WPdx, which might have offered an independent measure of water infrastructure, turns out to be too uneven to use (@fig-wpdx).
+
+**Extensions.** The terrain-adjusted cost-distance methods reviewed above [@lungo_geospatial_2025; @yang_gis_2014] could replace self-reported travel time. Panel data, or the staggered rollout of new water points, would allow a causal design. Linking DHS clusters to cross-border data would address the edge effects in the borderlands.
 
 ```{r}
 #| label: fig-wpdx
@@ -670,9 +656,10 @@ ggplot() +
   theme_void()
 ```
 
-`r sum(counties$n_water_points < 10)` of 47 counties have fewer than 10 WPdx
-points, so WPdx cannot serve as a national measure of water infrastructure.
+`r sum(counties$n_water_points < 10)` of 47 counties have fewer than 10 WPdx points, so WPdx cannot serve as a national measure of water infrastructure.
 
 ## Conclusion
 
+Female employment in Kenya is strongly spatially clustered, and it is lowest where water trips are longest, above all in the arid north and north-east. But the evidence here does not support the idea that water-collection time itself holds women back from work. The overlap reflects differences between regions in education, wealth and a broader regional disadvantage that is sharpest along the Ethiopian and Somali borders. For policy, this suggests that water infrastructure alone is unlikely to raise women's employment in these regions unless it is paired with investment in education, livelihoods and local labour markets.
 
+## References
