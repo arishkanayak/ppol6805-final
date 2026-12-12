@@ -75,10 +75,10 @@ For women, the social costs of water scarcity, apart from their effects on publi
 
 In 2022, the Kenya Demographic and Health Survey (KDHS) showed that women aged 15 or older were responsible for fetching water in about 69% of households where there was no water source on the premises [@knbs_kenya_2023]. Furthermore, according to the 2021 Kenya Time Use Survey, women spent an average of 25.9 minutes per day supplying water and fuel for the household, compared with 6.6 minutes for men; in rural areas, this rises to 34.1 minutes for women [@knbs_time_2023]. Taken together, these figures point to an unequal distribution of the time burden from domestic work, and suggest that access to basic infrastructure could shape where, and how much, women are able to work.
 
-Building on this evidence, this project asks whether the geography of water access in Kenya lines up with the geography of women's employment, and whether that overlap survives once broader regional and socioeconomic patterns are accounted for. Using geo-referenced data for 1,667 survey clusters from the 2022 KDHS, I map female employment and water-collection time, test whether employment is spatially clustered and whether clusters with long water trips sit among low-employment neighbours, fit spatial regressions that separate water from education, wealth and the broad north–south trend, and examine Kenya's international borderlands. The hypotheses are:
+Building on this evidence, this project asks whether the geography of water access in Kenya lines up with the geography of women's employment, and whether that overlap survives once broader regional and socioeconomic patterns are accounted for. Using geo-referenced data for 1,667 survey clusters from the 2022 KDHS, I map female employment and water-collection time. I also test whether employment is spatially clustered and whether clusters with long water trips sit among low-employment neighbours. The hypotheses of this analysis are:
 
 - **H1.** Female employment is spatially clustered across Kenya (a second-order property).
-- **H2.** DHS clusters with long water-collection times sit in areas of low female employment, *beyond* what the broad north–south gradient (a first-order trend) would produce.
+- **H2.** DHS clusters with long water-collection times sit in areas of low female employment, *beyond* what the broad north-south gradient (a first-order trend) would produce.
 
 I find strong support for H1. For H2, long water trips and low female employment do coincide, but almost entirely *between* places: across counties, between urban and rural areas, and along the north–south gradient. Once education, wealth and that gradient are accounted for, water-collection time has no independent association with women's employment.
 
@@ -503,7 +503,7 @@ plot(m3, select = 1, scheme = 2, too.far = 0.05, asp = 1,
 plot(st_geometry(kenya_km / 1000), add = TRUE)
 ```
 
-@fig-trend shows this gradient: the regional pattern in the log-odds of employment that remains after water time, urban status, education and wealth are accounted for. This surface is the first-order trend that H2 asks us to look beyond.
+@fig-trend shows this gradient: the regional pattern in the log-odds of employment that remains after water time, urban status, education and wealth are accounted for.
 
 ### Borderlands: does proximity to an international border matter?
 
@@ -639,7 +639,7 @@ The Ethiopian and Somali borderlands stand out, and their gaps are not explained
 
 The central finding is that water access and women's employment in Kenya share a geography but not, on this evidence, a direct link. Both are strongly clustered, and they overlap: the counties and clusters where women travel furthest for water are the ones where fewest women work. But the overlap is almost entirely between places. Within the same county and settlement type, the association nearly vanishes, and in regression models it disappears once education and wealth are included.
 
-This is consistent with @koolwal_access_2013, who find that reduced water-collection time does not reliably move women into market work. It also fits the broader literature that places education, household resources and local labour demand at the centre of female labour-force participation [@kumari_economic_2018]. One caution matters for interpretation: water access can itself shape household wealth, so wealth may partly *mediate* a water effect rather than confound it. Model 2 should therefore be read as "water adds nothing beyond wealth and education", not as proof that water is irrelevant to women's economic lives.
+This is consistent with @koolwal_access_2013, who find that reduced water-collection time does not reliably move women into market work. It also fits the broader literature that places education, household resources and local labour demand at the centre of female labour-force participation [@kumari_economic_2018]. There is a possibility of reverse causality here where  water access can itself shape household wealth, so wealth may partly *mediate* a the effect of water infrastructure. 
 
 The borderland results point to what the broad gradient captures. The Ethiopian and Somali borderlands have far lower female employment than socioeconomic status alone would predict. These are arid, largely pastoralist regions with long histories of insecurity and limited state presence. The DHS employment question may also fit pastoral livelihoods poorly. The data here cannot separate these explanations, but they suggest the north-eastern gap is regional and institutional rather than driven by water access.
 
@@ -660,6 +660,6 @@ ggplot() +
 
 ## Conclusion
 
-Female employment in Kenya is strongly spatially clustered, and it is lowest where water trips are longest, above all in the arid north and north-east. But the evidence here does not support the idea that water-collection time itself holds women back from work. The overlap reflects differences between regions in education, wealth and a broader regional disadvantage that is sharpest along the Ethiopian and Somali borders. For policy, this suggests that water infrastructure alone is unlikely to raise women's employment in these regions unless it is paired with investment in education, livelihoods and local labour markets.
+Female employment in Kenya is strongly spatially clustered, and it is lowest where water trips are longest, above all in the arid north and north-east. But the evidence here does not support the idea that a increase in water-collection time alone holds women back from work. The overlap reflects differences between regions in education, wealth and a broader regional disadvantage that is sharpest along the Ethiopian and Somali borders. For policy, this suggests that water infrastructure alone is unlikely to raise women's employment in these regions unless it is paired with investment in education, livelihoods and local labour markets.
 
 ## References
